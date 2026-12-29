@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>JEJAK WANG LESAP | Money Scam: Do You Get Your Money Back?</title>
 
-  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <!-- Google Fonts: Inter (Editorial & UI) & JetBrains Mono (Labels, Timers, Stats) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -13,7 +13,7 @@
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Strict 3-Colour System: White (#FFFFFF), Black (#000000), Crimson Red (#C82323) -->
+  <!-- Strict 3-Colour Design System: White (#FFFFFF), Black (#000000), Crimson Red (#C82323) -->
   <script>
     tailwind.config = {
       theme: {
@@ -33,33 +33,40 @@
     };
   </script>
 
-  <!-- Walking Ringgit Malaysia Banknote Animations -->
+  <!-- Custom Animations for Walking Ringgit Notes, Toasts & Accessibility -->
   <style>
+    /* Banknote walking motion */
     @keyframes noteStrideBob {
-      0%, 100% { transform: translateY(0px) rotate(-2deg); }
-      50% { transform: translateY(-4px) rotate(2deg); }
+      0%, 100% { transform: translateY(0px) rotate(-1.8deg); }
+      50% { transform: translateY(-4px) rotate(1.8deg); }
     }
     @keyframes legWalkLeft {
-      0%, 100% { transform: rotate(-26deg); }
-      50% { transform: rotate(28deg); }
+      0%, 100% { transform: rotate(-24deg); }
+      50% { transform: rotate(26deg); }
     }
     @keyframes legWalkRight {
-      0%, 100% { transform: rotate(28deg); }
-      50% { transform: rotate(-26deg); }
+      0%, 100% { transform: rotate(26deg); }
+      50% { transform: rotate(-24deg); }
     }
     @keyframes armWalkLeft {
-      0%, 100% { transform: rotate(20deg); }
-      50% { transform: rotate(-22deg); }
+      0%, 100% { transform: rotate(18deg); }
+      50% { transform: rotate(-20deg); }
     }
     @keyframes armWalkRight {
-      0%, 100% { transform: rotate(-22deg); }
-      50% { transform: rotate(20deg); }
+      0%, 100% { transform: rotate(-20deg); }
+      50% { transform: rotate(18deg); }
     }
     @keyframes popDashTag {
-      0% { opacity: 0; transform: translate(-50%, 6px) scale(0.85); }
+      0% { opacity: 0; transform: translate(-50%, 6px) scale(0.86); }
       20% { opacity: 1; transform: translate(-50%, -10px) scale(1.02); }
-      100% { opacity: 0; transform: translate(-50%, -42px) scale(0.95); }
+      100% { opacity: 0; transform: translate(-50%, -44px) scale(0.96); }
     }
+    @keyframes fadeSlideUp {
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Walking banknote container keeps clicks strictly on the SVG note itself */
     .roam-bill {
       position: fixed;
       top: 0;
@@ -68,10 +75,15 @@
       cursor: pointer;
       user-select: none;
       will-change: transform;
-      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.25));
+      opacity: 0.92;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.22));
+      transition: opacity 0.2s ease;
+    }
+    .roam-bill:hover {
+      opacity: 1;
     }
     .roam-bill-bob {
-      animation: noteStrideBob 0.54s ease-in-out infinite;
+      animation: noteStrideBob 0.56s ease-in-out infinite;
     }
     .roam-leg-l {
       transform-box: fill-box;
@@ -99,9 +111,49 @@
       pointer-events: none;
       animation: popDashTag 1.15s ease-out forwards;
     }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.25s ease-out both;
+    }
+
+    /* Crisp keyboard focus rings */
+    :focus-visible {
+      outline: 2px solid #C82323;
+      outline-offset: 2px;
+    }
+
+    /* Active nav indicator */
+    .nav-link-active {
+      color: #C82323 !important;
+    }
+
+    /* Bar chart smooth transitions */
+    .chart-bar-fill {
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Respect OS reduced-motion preference */
+    @media (prefers-reduced-motion: reduce) {
+      .roam-bill-bob,
+      .roam-leg-l,
+      .roam-leg-r,
+      .roam-arm-l,
+      .roam-arm-r {
+        animation: none !important;
+      }
+      .animate-fade-up,
+      .chart-bar-fill {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
   </style>
 </head>
 <body class="bg-white text-black font-sans antialiased selection:bg-crimson-600 selection:text-white overflow-x-hidden">
+
+  <!-- =====================================================================
+       TOAST NOTIFICATION STACK (Replaces native alert()/confirm())
+       ===================================================================== -->
+  <div id="toast-container" aria-live="polite" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none max-w-[calc(100vw-2.5rem)]"></div>
 
   <!-- =====================================================================
        WALKING RINGGIT MALAYSIA BANKNOTES LAYER
@@ -111,16 +163,17 @@
   <!-- =====================================================================
        VICTIM CHRONOLOGY POP-UP MODAL
        ===================================================================== -->
-  <div id="content-modal" role="dialog" aria-modal="true" class="fixed inset-0 z-50 hidden bg-black/80 p-4 sm:p-6 overflow-y-auto">
-    <div class="min-h-full flex items-center justify-center">
-      <div class="w-full max-w-2xl rounded-lg bg-white border-2 border-black shadow-2xl overflow-hidden">
+  <div id="content-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"
+    class="fixed inset-0 z-50 hidden bg-black/80 p-4 sm:p-6 overflow-y-auto">
+    <div data-modal-backdrop="true" class="min-h-full flex items-center justify-center">
+      <div class="w-full max-w-2xl rounded-lg bg-white border-2 border-black shadow-2xl overflow-hidden animate-fade-up">
         <!-- Modal Header -->
         <div class="bg-black px-5 py-4 flex items-center justify-between gap-4 border-b-2 border-crimson-600">
           <div class="min-w-0">
             <span id="modal-tag" class="block font-mono text-[10px] font-extrabold uppercase tracking-wider text-crimson-600">VICTIM CHRONOLOGY</span>
             <h3 id="modal-title" class="text-sm sm:text-base font-extrabold text-white truncate">Chronology</h3>
           </div>
-          <button onclick="closeContentModal()" aria-label="Close pop-up"
+          <button type="button" id="modal-close-btn" onclick="closeContentModal()" aria-label="Close pop-up"
             class="px-3 py-1.5 rounded bg-crimson-600 hover:bg-crimson-700 text-white font-mono text-xs font-extrabold transition shrink-0">
             CLOSE ✕
           </button>
@@ -132,25 +185,29 @@
   </div>
 
   <!-- =====================================================================
-       DEDICATED FULL-PAGE ARTICLE READER (New Tab View & Sandbox Fallback)
+       DEDICATED FULL-PAGE ARTICLE READER (New Tab Route & Sandbox Fallback)
        ===================================================================== -->
   <div id="article-reader-view" class="hidden min-h-screen bg-white text-black">
     <!-- Reader Sticky Header -->
-    <div class="sticky top-0 z-30 bg-black text-white border-b-2 border-crimson-600">
+    <div class="sticky top-0 z-40 bg-black text-white border-b-2 border-crimson-600 relative">
       <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
         <span class="font-black text-sm sm:text-base tracking-tight uppercase text-white">
           JEJAK WANG LESAP
         </span>
         <div class="flex items-center gap-2">
-          <button id="reader-back-btn" onclick="closeFullPageReader()"
+          <button type="button" id="reader-back-btn" onclick="closeFullPageReader()"
             class="px-3.5 py-2 rounded bg-white text-black hover:bg-white/90 font-mono text-xs font-extrabold transition">
             ← Main Page
           </button>
-          <button id="reader-close-tab-btn" onclick="closeArticleTabOrReturn()"
+          <button type="button" id="reader-close-tab-btn" onclick="closeArticleTabOrReturn()"
             class="hidden px-3.5 py-2 rounded bg-crimson-600 hover:bg-crimson-700 text-white font-mono text-xs font-extrabold transition">
             Close Tab ✕
           </button>
         </div>
+      </div>
+      <!-- Reader scroll progress bar -->
+      <div class="absolute bottom-0 left-0 right-0 h-[3px] bg-white/15">
+        <div id="reader-progress-bar" class="h-full bg-crimson-600 w-0"></div>
       </div>
     </div>
 
@@ -158,412 +215,557 @@
     <article id="reader-article-content" class="max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-6"></article>
   </div>
 
+  <!-- =====================================================================
+       MAIN SITE WRAPPER
+       ===================================================================== -->
   <div id="main-site-wrapper">
-  <!-- =====================================================================
-       MINIMAL TOP BAR (Title + Navigation + Ringgit Malaysia ON / OFF)
-       ===================================================================== -->
-  <header class="sticky top-0 z-40 bg-black border-b border-black">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 sm:py-0 sm:h-16 flex flex-wrap items-center justify-between gap-3">
-      <a href="#top" class="text-base sm:text-lg font-black tracking-tight text-white uppercase">
-        JEJAK WANG LESAP
-      </a>
 
-      <div class="flex flex-wrap items-center gap-4 sm:gap-6">
-        <nav aria-label="Primary Navigation" class="flex items-center gap-3 sm:gap-5 font-mono text-[11px] sm:text-xs font-bold uppercase text-white">
-          <a href="#backstory" class="hover:text-crimson-600 transition">Story</a>
-          <a href="#media-articles" class="hover:text-crimson-600 transition">Article</a>
-          <a href="#perspectives" class="hover:text-crimson-600 transition">Sources</a>
-          <a href="#overcome-article" class="hover:text-crimson-600 transition">Prevention</a>
-          <a href="#trace-lab" class="hover:text-crimson-600 transition">Game</a>
-        </nav>
+    <!-- STICKY NAVIGATION HEADER -->
+    <header class="sticky top-0 z-40 bg-black border-b border-black">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <a href="#top" class="text-base sm:text-lg font-black tracking-tight text-white uppercase shrink-0">
+          JEJAK WANG LESAP
+        </a>
 
-        <!-- Standardized Ringgit Malaysia ON / OFF Button -->
-        <button id="money-roam-btn" onclick="toggleRoamingMoney()" title="Toggle Ringgit Malaysia Animation"
-          class="inline-flex items-center gap-2 px-3 py-1.5 rounded bg-black border border-white/40 hover:border-crimson-600 transition">
-          <span id="money-roam-label" class="font-mono text-[11px] sm:text-xs font-bold text-white">Ringgit Malaysia: ON</span>
-          <span id="money-switch-track" class="w-9 h-4 rounded-full bg-crimson-600 p-0.5 flex items-center transition-colors">
-            <span id="money-switch-knob" class="w-3 h-3 rounded-full bg-white transform translate-x-5 transition-transform"></span>
-          </span>
-        </button>
-      </div>
-    </div>
-  </header>
+        <!-- Desktop Navigation & Ringgit Toggle -->
+        <div class="hidden md:flex items-center gap-5 lg:gap-6">
+          <nav aria-label="Primary Navigation" class="flex items-center gap-4 lg:gap-5 font-mono text-[11px] lg:text-xs font-bold uppercase text-white">
+            <a href="#backstory" data-nav-link="backstory" class="hover:text-crimson-600 transition">Story</a>
+            <a href="#media-articles" data-nav-link="media-articles" class="hover:text-crimson-600 transition">Article</a>
+            <a href="#perspectives" data-nav-link="perspectives" class="hover:text-crimson-600 transition">Sources</a>
+            <a href="#overcome-article" data-nav-link="overcome-article" class="hover:text-crimson-600 transition">Prevention</a>
+            <a href="#trace-lab" data-nav-link="trace-lab" class="hover:text-crimson-600 transition">Game</a>
+          </nav>
 
-  <!-- =====================================================================
-       HERO SECTION (Large Headline + Slightly Smaller Subheadline + Empty Right)
-       ===================================================================== -->
-  <section id="top" class="bg-black text-white border-b border-black">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <div class="lg:col-span-8 space-y-3">
-          <h1 class="text-4xl sm:text-6xl font-black uppercase tracking-tight text-white leading-none">
-            MONEY SCAM
-          </h1>
-          <p class="text-xl sm:text-3xl font-extrabold text-white leading-snug">
-            Do You Get Your Money Back?
-          </p>
-          <p class="text-sm sm:text-[15px] text-white/85 leading-relaxed max-w-2xl pt-2">
-            An investigative journalism project examining Malaysian online financial fraud—tracing how instant transfers move in milliseconds across mule accounts and why fewer than 10% of stolen funds are ever recovered.
-          </p>
+          <!-- Ringgit Malaysia ON / OFF Toggle -->
+          <button type="button" id="money-roam-btn" onclick="toggleRoamingMoney()"
+            aria-pressed="true" title="Toggle Ringgit Malaysia Animation"
+            class="inline-flex items-center gap-2 px-3 py-1.5 rounded bg-black border border-white/40 hover:border-crimson-600 transition shrink-0">
+            <span id="money-roam-label" class="font-mono text-[11px] font-bold text-white whitespace-nowrap">Ringgit Malaysia: ON</span>
+            <span id="money-switch-track" class="w-9 h-4 rounded-full bg-crimson-600 p-0.5 flex items-center transition-colors">
+              <span id="money-switch-knob" class="w-3 h-3 rounded-full bg-white transform translate-x-5 transition-transform"></span>
+            </span>
+          </button>
         </div>
 
-        <!-- Intentionally Empty Right Space -->
-        <div class="hidden lg:block lg:col-span-4"></div>
+        <!-- Mobile Controls -->
+        <div class="flex md:hidden items-center gap-2">
+          <button type="button" id="money-roam-btn-mobile" onclick="toggleRoamingMoney()"
+            aria-pressed="true" aria-label="Toggle Ringgit Malaysia Animation"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-black border border-white/40 text-white font-mono text-[10px] font-bold">
+            <span id="money-roam-label-mobile">RM: ON</span>
+          </button>
+          <button type="button" id="mobile-menu-toggle" onclick="toggleMobileMenu()"
+            aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label="Toggle Navigation Menu"
+            class="p-2 rounded bg-black border border-white/40 hover:border-crimson-600 text-white transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path id="mobile-menu-icon" stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
       </div>
-    </div>
-  </section>
 
-  <!-- =====================================================================
-       MAIN EDITORIAL CONTENT
-       ===================================================================== -->
-  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-14 bg-white text-black">
+      <!-- Mobile Dropdown Navigation -->
+      <nav id="mobile-nav-drawer" aria-label="Mobile Navigation"
+        class="hidden md:hidden bg-black border-t border-white/20 px-4 py-3 space-y-1 font-mono text-xs font-bold uppercase text-white">
+        <a href="#backstory" onclick="toggleMobileMenu(false)" class="block py-2.5 px-3 rounded hover:bg-crimson-600 transition">01 // Story</a>
+        <a href="#media-articles" onclick="toggleMobileMenu(false)" class="block py-2.5 px-3 rounded hover:bg-crimson-600 transition">02 // Video &amp; Article</a>
+        <a href="#perspectives" onclick="toggleMobileMenu(false)" class="block py-2.5 px-3 rounded hover:bg-crimson-600 transition">03 // Sources &amp; Victims</a>
+        <a href="#overcome-article" onclick="toggleMobileMenu(false)" class="block py-2.5 px-3 rounded hover:bg-crimson-600 transition">04 // Prevention</a>
+        <a href="#trace-lab" onclick="toggleMobileMenu(false)" class="block py-2.5 px-3 rounded hover:bg-crimson-600 transition">05 // Interactive Game</a>
+      </nav>
+    </header>
 
     <!-- ===================================================================
-         SECTION 1: THE BACK STORY
+         HERO SECTION (Editorial Display Headline + Clean Open Right Space)
          =================================================================== -->
-    <section id="backstory" class="space-y-4">
-      <div class="font-mono text-xs font-extrabold uppercase tracking-wider text-crimson-600">
-        01 // THE BACK STORY
-      </div>
-      <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-black">
-        One Tap From Hesitation to Irreversible Loss
-      </h2>
-      <div class="space-y-3.5 text-sm sm:text-[15px] text-black/90 leading-relaxed max-w-3xl">
-        <p>
-          Every online scam begins with a brief moment of hesitation—a secondhand Apple Watch priced far below market value, an urgent loan offer during overdue supplier bills, or an intimidating phone call demanding immediate verification. Within seconds, fabricated social proof and artificial urgency push hesitation into a single tap on a mobile banking screen.
-        </p>
-        <p>
-          In Selangor alone, reported online scam losses reached <strong>RM72 million</strong> in a single year, yet fewer than <strong>10%</strong> of those stolen funds were ever recovered. Nationwide data tabled in Parliament similarly shows that out of <strong>RM250.35 million</strong> in scam losses reported between January and August 2026, only <strong>2.66% (RM6.67 million)</strong> was successfully returned to victims.
-        </p>
-        <p>
-          <em>Jejak Wang Lesap</em> was produced to answer the question every victim asks minutes after tapping Transfer: where does the money actually go, and why is getting it back nearly impossible?
-        </p>
-      </div>
-    </section>
-
-    <!-- ===================================================================
-         SECTION 2: VIDEO DOCUMENTARY & MAIN INVESTIGATIVE ARTICLE
-         =================================================================== -->
-    <section id="media-articles" class="pt-10 border-t border-black/20 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-
-      <!-- Left Column (6 Cols): Video Documentary -->
-      <div class="lg:col-span-6 space-y-3.5">
-        <div class="font-mono text-xs font-extrabold uppercase tracking-wider text-crimson-600">
-          02 // VIDEO DOCUMENTARY
-        </div>
-        <h2 class="text-xl sm:text-2xl font-black tracking-tight text-black">
-          Field Documentary Film
-        </h2>
-
-        <div class="rounded overflow-hidden bg-black border border-black">
-          <div class="aspect-video bg-black">
-            <iframe
-              id="featured-yt-iframe"
-              src="https://www.youtube.com/watch?v=Zo1WZnVVP8I"
-              title="JEJAK WANG LESAP: Money Scam — Do You Get Your Money Back?"
-              class="w-full h-full border-0"
-              loading="lazy"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              referrerpolicy="strict-origin-when-cross-origin"
-              allowfullscreen>
-            </iframe>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono font-bold text-black">
-          <span>JEJAK WANG LESAP // FULL REPORT</span>
-          <div class="flex items-center gap-3">
-            <button onclick="switchFeaturedServer()" class="underline hover:text-crimson-600">Switch Embed</button>
-            <a href="https://www.youtube.com/watch?v=Zo1WZnVVP8I" target="_blank" rel="noopener noreferrer" class="text-crimson-600 hover:underline">YouTube ↗</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- Right Column (6 Cols): Main Investigative Article -->
-      <div class="lg:col-span-6 space-y-3.5">
-        <div class="font-mono text-xs font-extrabold uppercase tracking-wider text-crimson-600">
-          03 // MAIN ARTICLE
-        </div>
-        <h2 class="text-xl sm:text-2xl font-black tracking-tight text-black">
-          Main Investigative Article
-        </h2>
-
-        <div id="articles-list"></div>
-      </div>
-    </section>
-
-    <!-- ===================================================================
-         SECTION 3: PERSPECTIVES FIRST (Victims, Bank Interview & PDRM)
-         =================================================================== -->
-    <section id="perspectives" class="pt-10 border-t border-black/20 space-y-8">
-      <div class="space-y-2">
-        <div class="font-mono text-xs font-extrabold uppercase tracking-wider text-crimson-600">
-          04 // THREE PERSPECTIVES
-        </div>
-        <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-black">
-          Victims, Banking System &amp; Law Enforcement
-        </h2>
-        <p class="text-sm text-black/80 max-w-3xl">
-          Primary interviews conducted across all three sides of Malaysia’s online fraud ecosystem. Select any victim below to view their chronology pop-up or open their dedicated article in a new tab.
-        </p>
-      </div>
-
-      <!-- Part A: Victim Dossiers & Dedicated Victim Articles -->
-      <div class="space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <h3 class="text-lg sm:text-xl font-black text-black">
-            A. Victims
-          </h3>
-          <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Victims view switcher">
-            <button id="victims-tab-dossiers" role="tab" aria-selected="true" onclick="setVictimsView('dossiers')"
-              class="px-3 py-1.5 rounded font-mono text-[11px] font-extrabold uppercase border transition bg-crimson-600 text-white border-crimson-600">
-              Victim Dossiers
-            </button>
-            <button id="victims-tab-articles" role="tab" aria-selected="false" onclick="setVictimsView('articles')"
-              class="px-3 py-1.5 rounded font-mono text-[11px] font-extrabold uppercase border transition bg-white text-black border-black/30 hover:border-black">
-              Victim Articles (3)
-            </button>
-          </div>
-        </div>
-
-        <!-- Victim Dossiers Grid -->
-        <div id="victim-dossiers-list" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
-
-        <!-- Victim Articles View (Hidden until "Victim Articles (3)" tab selected) -->
-        <div id="victim-articles-panel" class="hidden space-y-5">
-          <div id="victim-articles-switcher" class="flex flex-wrap gap-2"></div>
-          <div id="victim-article-inline" class="rounded border-2 border-black bg-white p-5 sm:p-8 space-y-5"></div>
-        </div>
-      </div>
-
-      <!-- Part B: Institutional & Enforcement Pull Quotes -->
-      <div class="space-y-4 pt-2">
-        <h3 class="text-lg sm:text-xl font-black text-black">
-          B. Institutional &amp; Enforcement Pull Quotes
-        </h3>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <blockquote class="bg-white border border-black/25 border-l-4 border-l-crimson-600 p-5 flex flex-col justify-between">
-            <p class="text-sm sm:text-base font-bold text-black italic leading-relaxed">
-              “A decade ago, interbank transfers moved via Interbank GIRO (IBG) in twice-daily batches at 12 PM and 4 PM, giving banks a crucial window to intercept fraudulent payments. When you transfer using instant transfer or QR transfer, the money goes in immediately—so how do banks block it?”
+    <section id="top" class="bg-black text-white border-b-2 border-crimson-600">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-8 space-y-4">
+            <span class="inline-block font-mono text-[11px] font-extrabold uppercase tracking-widest text-crimson-600">
+              INVESTIGATIVE JOURNALISM // MALAYSIA
+            </span>
+            <h1 class="text-4xl sm:text-6xl lg:text-7xl font-black uppercase tracking-tight text-white leading-none">
+              MONEY SCAM
+            </h1>
+            <p class="text-xl sm:text-3xl font-extrabold text-white leading-snug">
+              Do You Get Your Money Back?
             </p>
-            <footer class="mt-4 pt-3 border-t border-black/15 font-mono text-[11px] font-extrabold uppercase text-crimson-600">
-              BANK FRAUD REPRESENTATIVE
-            </footer>
-          </blockquote>
-
-          <blockquote class="bg-white border border-black/25 border-l-4 border-l-crimson-600 p-5 flex flex-col justify-between">
-            <p class="text-sm sm:text-base font-bold text-black italic leading-relaxed">
-              “Just like how fast we open a banking app and make a transfer in a few seconds, that’s how scammers operate. Once the money lands, it would not stay in that account—they transfer it through layer after layer.”
+            <p class="text-sm sm:text-[15px] text-white/85 leading-relaxed max-w-2xl pt-1">
+              An investigative journalism project examining Malaysian online financial fraud—tracing how instant transfers move in milliseconds across mule accounts and why fewer than 10% of stolen funds are ever recovered.
             </p>
-            <footer class="mt-4 pt-3 border-t border-black/15 font-mono text-[11px] font-extrabold uppercase text-crimson-600">
-              INSPEKTOR AIMAN IZZUDDIN AIDI // SHAH ALAM COMMERCIAL CRIME INVESTIGATION OFFICER
-            </footer>
-          </blockquote>
+
+            <!-- Hero Action Links -->
+            <div class="flex flex-wrap items-center gap-3 pt-3">
+              <a href="#media-articles"
+                class="inline-flex items-center justify-center px-5 py-3 rounded bg-crimson-600 hover:bg-crimson-700 text-white font-bold text-xs sm:text-sm tracking-wide transition">
+                Watch Documentary &amp; Read →
+              </a>
+              <a href="#trace-lab"
+                class="inline-flex items-center justify-center px-5 py-3 rounded border border-white/60 hover:border-crimson-600 hover:text-crimson-600 text-white font-mono text-xs font-bold uppercase transition">
+                Try Transfer Game ↓
+              </a>
+            </div>
+          </div>
+
+          <!-- Intentionally Minimal Right Space -->
+          <div class="hidden lg:block lg:col-span-4"></div>
         </div>
       </div>
     </section>
 
     <!-- ===================================================================
-         SECTION 4: PREVENTION ARTICLE (Plain Text, Verbatim from PDF 4)
+         MAIN EDITORIAL CONTENT
          =================================================================== -->
-    <section id="overcome-article" class="pt-10 border-t border-black/20 space-y-6">
-      <div class="space-y-3 max-w-3xl">
-        <div class="font-mono text-xs font-extrabold uppercase tracking-wider text-crimson-600">
-          05 // PREVENTION ARTICLE
-        </div>
-        <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-black">
-          What can we do to overcome scam?
-        </h2>
-        <p class="text-sm sm:text-[15px] text-black/90 leading-relaxed">
-          Modern instant transfers and QR transfers have eliminated the Interbank Giro (IBG) buffer at 12 PM and 4 PM, resulting in banks being unable to easily block a payment once a user approves the transaction. Therefore, detecting and stopping the scam before the money goes through multiple layers is way better and more effective than trying to recover it.
-        </p>
-      </div>
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-16 bg-white text-black">
 
-      <!-- Plain Editorial Numbered Points (No Infographic Elements) -->
-      <div class="space-y-5 max-w-3xl">
+      <!-- =================================================================
+           SECTION 1: THE BACK STORY
+           ================================================================= -->
+      <section id="backstory" class="scroll-mt-24 space-y-5">
         <div class="space-y-1.5">
-          <h3 class="text-base sm:text-lg font-black text-black leading-snug">
-            1. Take time before tap 'confirm'
-          </h3>
-          <p class="text-sm sm:text-[15px] text-black/90 leading-relaxed">
-            If we use IBG transfer to transfer the money, transfer will be processed by batch (12 PM and 4 PM), giving opportunity for bank to stop the transaction if the scam was detected halfway. However, today, we use instant transfer more. Therefore, always take time before tapping 'confirm'. Make sure all the details are correct and the transaction that will be done is legitimate because once the transaction is approved, the money lands in the recipient's account instantly and can be moved out in seconds.
-          </p>
+          <div class="font-mono text-xs font-extrabold uppercase tracking-wider text-crimson-600">
+            01 // THE BACK STORY
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-black">
+            One Tap From Hesitation to Irreversible Loss
+          </h2>
         </div>
 
-        <div class="space-y-1.5">
-          <h3 class="text-base sm:text-lg font-black text-black leading-snug">
-            2. Never Lend, Rent, or Give Away Your Bank Account or ATM Card
-          </h3>
-          <p class="text-sm sm:text-[15px] text-black/90 leading-relaxed">
-            Syndicates recruit students, unemployed youths, or financially desperate individuals to be the account mule by offering a few hundred Ringgit for the bank account and ATM card. When police and banks trace the stolen money, the trail usually stops at the money mule, causing the mule to be arrested, charged in court, and blacklisted from opening a bank account while the actual syndicate walks away. Therefore, never let anyone use your bank account or debit card for any reason.
-          </p>
-        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div class="lg:col-span-8 space-y-3.5 text-sm sm:text-[15px] text-black/90 leading-relaxed">
+            <p>
+              Every online scam begins with a brief moment of hesitation—a secondhand Apple Watch priced far below market value, an urgent loan offer during overdue supplier bills, or an intimidating phone call demanding immediate verification. Within seconds, fabricated social proof and artificial urgency push hesitation into a single tap on a mobile banking screen.
+            </p>
+            <p>
+              In Selangor alone, reported online scam losses reached <strong>RM72 million</strong> in a single year, yet fewer than <strong>10%</strong> of those stolen funds were ever recovered. Nationwide data tabled in Parliament similarly shows that out of <strong>RM250.35 million</strong> in scam losses reported between January and August 2026, only <strong>2.66% (RM6.67 million)</strong> was successfully returned to victims.
+            </p>
+            <p>
+              <em>Jejak Wang Lesap</em> was produced to answer the question every victim asks minutes after tapping Transfer: where does the money actually go, and why is getting it back nearly impossible?
+            </p>
+          </div>
 
-        <div class="space-y-1.5">
-          <h3 class="text-base sm:text-lg font-black text-black leading-snug">
-            3. Be cautious of Unregulated Cryptocurrency and E-Wallets Transfers
-          </h3>
-          <p class="text-sm sm:text-[15px] text-black/90 leading-relaxed">
-            Investigators explained that syndicates move stolen money out of the bank account into e-wallet and cryptocurrency wallets because opening certain current cryptocurrency accounts requires no identity card or facial verification. This makes the process of tracing hard. Therefore, be extremely cautious of any person, investment opportunity, or transaction that asks you to transfer money via e-wallet or cryptocurrency.
-          </p>
+          <!-- Quick Emergency Reference Box -->
+          <aside class="lg:col-span-4 rounded-lg border-2 border-black bg-white p-5 space-y-3.5">
+            <div class="font-mono text-[10px] font-extrabold uppercase tracking-wider text-crimson-600">
+              IMMEDIATE ACTION // HOTLINE
+            </div>
+            <div class="space-y-1">
+              <div class="font-black text-lg text-black leading-tight">NSRC Hotline: <span class="font-mono text-crimson-600">997</span></div>
+              <p class="text-xs text-black/80 leading-relaxed">
+                Report immediately if you realise you have transferred money to a suspected scammer account.
+              </p>
+            </div>
+            <div class="flex flex-col gap-2 pt-1">
+              <button type="button" onclick="copyTextToClipboard('997', 'NSRC hotline 997 copied')"
+                class="w-full py-2 px-3 rounded bg-black hover:bg-crimson-600 text-white font-mono text-[11px] font-bold uppercase transition">
+                Copy NSRC Number (997)
+              </button>
+              <button type="button" onclick="copyTextToClipboard('https://semakmule.rmp.gov.my', 'Semak Mule URL copied')"
+                class="w-full py-2 px-3 rounded border border-black bg-white hover:bg-black hover:text-white text-black font-mono text-[11px] font-bold uppercase transition">
+                Copy Semak Mule Link
+              </button>
+            </div>
+          </aside>
         </div>
+      </section>
 
-        <div class="space-y-1.5">
-          <h3 class="text-base sm:text-lg font-black text-black leading-snug">
-            4. Act Immediately If You Realize You Have Been Scammed
-          </h3>
-          <p class="text-sm sm:text-[15px] text-black/90 leading-relaxed">
-            Remember that syndicates transfer stolen money through layers of mule accounts within seconds, and the process of tracing the money can take up to 14 days if the transfer happens using cross-bank withdrawal. Therefore, report the scam immediately to the NSRC hotline right after you realise you have been scammed so that authorities still have a chance to freeze the money before it is layered out.
-          </p>
-        </div>
+      <!-- =================================================================
+           SECTION 2: VIDEO DOCUMENTARY, MAIN ARTICLE & INTERACTIVE DATA
+           ================================================================= -->
+      <section id="media-articles" class="scroll-mt-24 pt-12 border-t border-black/20 space-y-12">
 
-        <div class="space-y-1.5">
-          <h3 class="text-base sm:text-lg font-black text-black leading-snug">
-            5. Know the reality of Investigation Timeline
-          </h3>
-          <p class="text-sm sm:text-[15px] text-black/90 leading-relaxed">
-            After all, the whole investigation process takes a lot of time, and police need an estimated one to two months to obtain the bank records. In Selangor itself, 20 investigating officers handle around 30 commercial crime reports a day. Even if they manage to trace the money flow, police cannot return the money directly. It must go through a complete investigation paper and a formal court order. Therefore, prevention before transferring is the best solution so far.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================
-         SECTION 5: INTERACTIVE GAME (Strictly aligned with PDF 4)
-         =================================================================== -->
-    <section id="trace-lab" class="pt-10 border-t border-black/20 space-y-6">
-      <div class="space-y-2">
-        <div class="font-mono text-xs font-extrabold uppercase tracking-wider text-crimson-600">
-          06 // INTERACTIVE GAME
-        </div>
-        <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-black">
-          What can we do to overcome scam?
-        </h2>
-        <p class="text-sm sm:text-[15px] text-black/85 leading-relaxed max-w-3xl">
-          Test both realities explained in the article below: compare how an IBG batch transfer (12 PM and 4 PM) differs from an instant transfer or QR transfer, then answer the 5-question check based directly on the five steps above.
-        </p>
-      </div>
-
-      <!-- Game Part 1: IBG Batch vs Instant Transfer / QR Simulation -->
-      <div class="rounded-lg bg-white border-2 border-black p-5 sm:p-7 space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-black/20">
+        <!-- Video Documentary (Single Featured Film) -->
+        <div class="space-y-4 max-w-3xl">
           <div class="space-y-1">
-            <div class="font-mono text-[11px] font-extrabold uppercase text-crimson-600">PART 1 // TRANSFER BUFFER SIMULATION</div>
-            <h3 class="text-lg sm:text-xl font-black text-black">IBG Transfer (12 PM &amp; 4 PM) vs Instant Transfer / QR</h3>
+            <div class="font-mono text-xs font-extrabold uppercase tracking-wider text-crimson-600">
+              02 // VIDEO DOCUMENTARY
+            </div>
+            <h2 class="text-xl sm:text-2xl font-black tracking-tight text-black">
+              Field Documentary Film
+            </h2>
           </div>
-          <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Transfer method switcher">
-            <button id="sim-mode-ibg" role="tab" aria-selected="false" onclick="setSimMode('ibg')"
-              class="px-3 py-1.5 rounded font-mono text-[11px] font-extrabold uppercase border transition bg-white text-black border-black/30 hover:border-black">
-              IBG (12 PM &amp; 4 PM)
-            </button>
-            <button id="sim-mode-instant" role="tab" aria-selected="true" onclick="setSimMode('instant')"
-              class="px-3 py-1.5 rounded font-mono text-[11px] font-extrabold uppercase border transition bg-crimson-600 text-white border-crimson-600">
-              Instant / QR
-            </button>
+
+          <div class="space-y-2.5">
+            <div class="rounded-lg overflow-hidden bg-black border-2 border-black shadow-sm">
+              <div class="aspect-video bg-black">
+                <iframe
+                  id="investigative-yt-iframe"
+                  src="https://www.youtube.com/embed/Zo1WZnVVP8I?si=Wu8WhmE0nveeDLMY"
+                  title="JEJAK WANG LESAP: Money Scam — Do You Get Your Money Back?"
+                  class="w-full h-full border-0"
+                  loading="lazy"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerpolicy="strict-origin-when-cross-origin"
+                  allowfullscreen>
+                </iframe>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono font-bold text-black">
+              <span>JEJAK WANG LESAP // FULL REPORT</span>
+              <div class="flex items-center gap-3">
+                <button type="button" onclick="switchInvestigativeServer()" class="underline hover:text-crimson-600 transition">Switch Embed</button>
+                <a href="https://youtu.be/Zo1WZnVVP8I" target="_blank" rel="noopener noreferrer" class="text-crimson-600 hover:underline">YouTube ↗</a>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5">
-            <span id="sim-status-dot" class="w-3 h-3 rounded-full bg-crimson-600 shrink-0"></span>
-            <span id="sim-status-text" class="text-xs sm:text-sm font-bold text-black">
-              STANDBY // Choose a transfer method and press Start.
+        <!-- Main Investigative Article Card -->
+        <div class="space-y-4 max-w-3xl">
+          <div class="space-y-1">
+            <div class="font-mono text-xs font-extrabold uppercase tracking-wider text-crimson-600">
+              03 // MAIN ARTICLE
+            </div>
+            <h2 class="text-xl sm:text-2xl font-black tracking-tight text-black">
+              Main Investigative Article
+            </h2>
+          </div>
+          <div id="articles-list"></div>
+        </div>
+
+        <!-- Interactive Data Explorer (Strictly from Article Figures: 2023–2025) -->
+        <div class="rounded-lg border-2 border-black bg-white p-5 sm:p-7 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-black/20">
+            <div class="space-y-1">
+              <div class="font-mono text-[10px] font-extrabold uppercase tracking-wider text-crimson-600">
+                DATA BREAKDOWN // 6 ONLINE CRIME CATEGORIES
+              </div>
+              <h3 class="text-lg sm:text-xl font-black text-black">
+                Annual Scam Trajectory (2023–2025)
+              </h3>
+            </div>
+
+            <!-- Toggle: Losses vs Cases + Year selector -->
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex rounded border border-black overflow-hidden" role="group" aria-label="Chart metric toggle">
+                <button type="button" id="chart-metric-losses" onclick="setChartMetric('losses')"
+                  class="px-3 py-1.5 font-mono text-[11px] font-extrabold uppercase transition bg-crimson-600 text-white">
+                  RM Losses
+                </button>
+                <button type="button" id="chart-metric-cases" onclick="setChartMetric('cases')"
+                  class="px-3 py-1.5 font-mono text-[11px] font-extrabold uppercase transition bg-white text-black hover:bg-black/5">
+                  Cases
+                </button>
+              </div>
+              <div class="inline-flex rounded border border-black overflow-hidden" role="group" aria-label="Chart year toggle">
+                <button type="button" data-chart-year="2023" onclick="setChartYear(2023)"
+                  class="px-2.5 py-1.5 font-mono text-[11px] font-extrabold transition bg-white text-black hover:bg-black/5">
+                  2023
+                </button>
+                <button type="button" data-chart-year="2024" onclick="setChartYear(2024)"
+                  class="px-2.5 py-1.5 font-mono text-[11px] font-extrabold transition bg-white text-black hover:bg-black/5">
+                  2024
+                </button>
+                <button type="button" data-chart-year="2025" onclick="setChartYear(2025)"
+                  class="px-2.5 py-1.5 font-mono text-[11px] font-extrabold transition bg-black text-white">
+                  2025
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chart Summary Headline -->
+          <div class="flex flex-wrap items-baseline justify-between gap-2 text-xs sm:text-sm">
+            <span id="chart-summary-label" class="font-bold text-black">Total Reported Losses (2025)</span>
+            <span id="chart-summary-total" class="font-mono text-lg sm:text-xl font-black text-crimson-600 tabular-nums">RM2.98B</span>
+          </div>
+
+          <!-- Responsive Bar Rows Container -->
+          <div id="crime-chart-bars" class="space-y-3.5"></div>
+          <p class="font-mono text-[10px] text-black/65 pt-2 border-t border-black/15">
+            Source: Figures cited in the main investigative report across Malaysia’s six official online crime categories (2023–2025).
+          </p>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           SECTION 3: THREE PERSPECTIVES (Victims, Bank & PDRM)
+           ================================================================= -->
+      <section id="perspectives" class="scroll-mt-24 pt-12 border-t border-black/20 space-y-8">
+        <div class="space-y-2">
+          <div class="font-mono text-xs font-extrabold uppercase tracking-wider text-crimson-600">
+            04 // THREE PERSPECTIVES
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-black">
+            Victims, Banking System &amp; Law Enforcement
+          </h2>
+          <p class="text-sm text-black/80 max-w-3xl">
+            Primary interviews conducted across all three sides of Malaysia’s online fraud ecosystem. Select any victim below to view their chronology pop-up or open their dedicated article.
+          </p>
+        </div>
+
+        <!-- Part A: Victim Dossiers & Dedicated Victim Articles -->
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 class="text-lg sm:text-xl font-black text-black">
+              A. Victims
+            </h3>
+            <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Victims view switcher">
+              <button type="button" id="victims-tab-dossiers" role="tab" aria-selected="true" onclick="setVictimsView('dossiers')"
+                class="px-3 py-1.5 rounded font-mono text-[11px] font-extrabold uppercase border transition bg-crimson-600 text-white border-crimson-600">
+                Victim Dossiers
+              </button>
+              <button type="button" id="victims-tab-articles" role="tab" aria-selected="false" onclick="setVictimsView('articles')"
+                class="px-3 py-1.5 rounded font-mono text-[11px] font-extrabold uppercase border transition bg-white text-black border-black/30 hover:border-black">
+                Victim Articles (3)
+              </button>
+            </div>
+          </div>
+
+          <!-- Victim Dossiers Grid -->
+          <div id="victim-dossiers-list" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+
+          <!-- Victim Articles Inline Panel -->
+          <div id="victim-articles-panel" class="hidden space-y-5 animate-fade-up">
+            <div id="victim-articles-switcher" class="flex flex-wrap gap-2"></div>
+            <div id="victim-article-inline" class="rounded-lg border-2 border-black bg-white p-5 sm:p-8 space-y-5"></div>
+          </div>
+        </div>
+
+        <!-- Part B: Institutional & Enforcement Pull Quotes -->
+        <div class="space-y-4 pt-2">
+          <h3 class="text-lg sm:text-xl font-black text-black">
+            B. Institutional &amp; Enforcement Pull Quotes
+          </h3>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <blockquote class="rounded-r-lg bg-white border border-black/25 border-l-4 border-l-crimson-600 p-5 sm:p-6 flex flex-col justify-between">
+              <p class="text-sm sm:text-base font-bold text-black italic leading-relaxed">
+                “A decade ago, interbank transfers moved via Interbank GIRO (IBG) in twice-daily batches at 12 PM and 4 PM, giving banks a crucial window to intercept fraudulent payments. When you transfer using instant transfer or QR transfer, the money goes in immediately—so how do banks block it?”
+              </p>
+              <footer class="mt-4 pt-3 border-t border-black/15 font-mono text-[11px] font-extrabold uppercase text-crimson-600">
+                BANK FRAUD REPRESENTATIVE
+              </footer>
+            </blockquote>
+
+            <blockquote class="rounded-r-lg bg-white border border-black/25 border-l-4 border-l-crimson-600 p-5 sm:p-6 flex flex-col justify-between">
+              <p class="text-sm sm:text-base font-bold text-black italic leading-relaxed">
+                “Just like how fast we open a banking app and make a transfer in a few seconds, that’s how scammers operate. Once the money lands, it would not stay in that account—they transfer it through layer after layer.”
+              </p>
+              <footer class="mt-4 pt-3 border-t border-black/15 font-mono text-[11px] font-extrabold uppercase text-crimson-600">
+                INSPEKTOR AIMAN IZZUDDIN AIDI // SHAH ALAM COMMERCIAL CRIME INVESTIGATION OFFICER
+              </footer>
+            </blockquote>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           SECTION 4: PREVENTION ARTICLE (Plain Editorial Text)
+           ================================================================= -->
+      <section id="overcome-article" class="scroll-mt-24 pt-12 border-t border-black/20 space-y-6">
+        <div class="space-y-3 max-w-3xl">
+          <div class="font-mono text-xs font-extrabold uppercase tracking-wider text-crimson-600">
+            05 // PREVENTION ARTICLE
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-black">
+            What can we do to overcome scam?
+          </h2>
+          <p class="text-sm sm:text-[15px] text-black/90 leading-relaxed">
+            Modern instant transfers and QR transfers have eliminated the Interbank Giro (IBG) buffer at 12 PM and 4 PM, resulting in banks being unable to easily block a payment once a user approves the transaction. Therefore, detecting and stopping the scam before the money goes through multiple layers is way better and more effective than trying to recover it.
+          </p>
+        </div>
+
+        <!-- Plain Editorial Numbered Points -->
+        <div class="space-y-5 max-w-3xl divide-y divide-black/15">
+          <div class="pt-4 first:pt-0 space-y-1.5">
+            <h3 class="text-base sm:text-lg font-black text-black leading-snug">
+              1. Take time before tap 'confirm'
+            </h3>
+            <p class="text-sm sm:text-[15px] text-black/90 leading-relaxed">
+              If we use IBG transfer to transfer the money, transfer will be processed by batch (12 PM and 4 PM), giving opportunity for bank to stop the transaction if the scam was detected halfway. However, today, we use instant transfer more. Therefore, always take time before tapping 'confirm'. Make sure all the details are correct and the transaction that will be done is legitimate because once the transaction is approved, the money lands in the recipient's account instantly and can be moved out in seconds.
+            </p>
+          </div>
+
+          <div class="pt-5 space-y-1.5">
+            <h3 class="text-base sm:text-lg font-black text-black leading-snug">
+              2. Never Lend, Rent, or Give Away Your Bank Account or ATM Card
+            </h3>
+            <p class="text-sm sm:text-[15px] text-black/90 leading-relaxed">
+              Syndicates recruit students, unemployed youths, or financially desperate individuals to be the account mule by offering a few hundred Ringgit for the bank account and ATM card. When police and banks trace the stolen money, the trail usually stops at the money mule, causing the mule to be arrested, charged in court, and blacklisted from opening a bank account while the actual syndicate walks away. Therefore, never let anyone use your bank account or debit card for any reason.
+            </p>
+          </div>
+
+          <div class="pt-5 space-y-1.5">
+            <h3 class="text-base sm:text-lg font-black text-black leading-snug">
+              3. Be cautious of Unregulated Cryptocurrency and E-Wallets Transfers
+            </h3>
+            <p class="text-sm sm:text-[15px] text-black/90 leading-relaxed">
+              Investigators explained that syndicates move stolen money out of the bank account into e-wallet and cryptocurrency wallets because opening certain current cryptocurrency accounts requires no identity card or facial verification. This makes the process of tracing hard. Therefore, be extremely cautious of any person, investment opportunity, or transaction that asks you to transfer money via e-wallet or cryptocurrency.
+            </p>
+          </div>
+
+          <div class="pt-5 space-y-1.5">
+            <h3 class="text-base sm:text-lg font-black text-black leading-snug">
+              4. Act Immediately If You Realize You Have Been Scammed
+            </h3>
+            <p class="text-sm sm:text-[15px] text-black/90 leading-relaxed">
+              Remember that syndicates transfer stolen money through layers of mule accounts within seconds, and the process of tracing the money can take up to 14 days if the transfer happens using cross-bank withdrawal. Therefore, report the scam immediately to the NSRC hotline right after you realise you have been scammed so that authorities still have a chance to freeze the money before it is layered out.
+            </p>
+          </div>
+
+          <div class="pt-5 space-y-1.5">
+            <h3 class="text-base sm:text-lg font-black text-black leading-snug">
+              5. Know the reality of Investigation Timeline
+            </h3>
+            <p class="text-sm sm:text-[15px] text-black/90 leading-relaxed">
+              After all, the whole investigation process takes a lot of time, and police need an estimated one to two months to obtain the bank records. In Selangor itself, 20 investigating officers handle around 30 commercial crime reports a day. Even if they manage to trace the money flow, police cannot return the money directly. It must go through a complete investigation paper and a formal court order. Therefore, prevention before transferring is the best solution so far.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           SECTION 5: INTERACTIVE GAME (Transfer Simulation + 5-Step Quiz)
+           ================================================================= -->
+      <section id="trace-lab" class="scroll-mt-24 pt-12 border-t border-black/20 space-y-6">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div class="space-y-2 max-w-2xl">
+            <div class="font-mono text-xs font-extrabold uppercase tracking-wider text-crimson-600">
+              06 // INTERACTIVE GAME
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-black">
+              What can we do to overcome scam?
+            </h2>
+            <p class="text-sm sm:text-[15px] text-black/85 leading-relaxed">
+              Test both realities explained in the article below: compare how an IBG batch transfer (12 PM and 4 PM) differs from an instant transfer or QR transfer, then answer the 5-question check based directly on the five steps above.
+            </p>
+          </div>
+
+          <!-- Optional Game SFX Toggle -->
+          <button type="button" id="sfx-toggle-btn" onclick="toggleSfx()" aria-pressed="true"
+            class="inline-flex items-center gap-2 px-3 py-2 rounded border border-black bg-white hover:bg-black hover:text-white font-mono text-[11px] font-extrabold uppercase transition shrink-0">
+            <span id="sfx-label">SFX: ON</span>
+          </button>
+        </div>
+
+        <!-- Game Part 1: IBG Batch vs Instant Transfer / QR Simulation -->
+        <div class="rounded-lg bg-white border-2 border-black p-5 sm:p-7 space-y-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-black/20">
+            <div class="space-y-1">
+              <div class="font-mono text-[11px] font-extrabold uppercase text-crimson-600">PART 1 // TRANSFER BUFFER SIMULATION</div>
+              <h3 class="text-lg sm:text-xl font-black text-black">IBG Transfer (12 PM &amp; 4 PM) vs Instant Transfer / QR</h3>
+            </div>
+            <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Transfer method switcher">
+              <button type="button" id="sim-mode-ibg" role="tab" aria-selected="false" onclick="setSimMode('ibg')"
+                class="px-3.5 py-2 rounded font-mono text-[11px] font-extrabold uppercase border transition bg-white text-black border-black/30 hover:border-black">
+                IBG (12 PM &amp; 4 PM)
+              </button>
+              <button type="button" id="sim-mode-instant" role="tab" aria-selected="true" onclick="setSimMode('instant')"
+                class="px-3.5 py-2 rounded font-mono text-[11px] font-extrabold uppercase border transition bg-crimson-600 text-white border-crimson-600">
+                Instant / QR
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span id="sim-status-dot" class="w-3 h-3 rounded-full bg-crimson-600 shrink-0"></span>
+              <span id="sim-status-text" class="text-xs sm:text-sm font-bold text-black">
+                STANDBY // Choose a transfer method and press Start.
+              </span>
+            </div>
+            <span id="sim-ms-display" class="font-mono text-2xl sm:text-3xl font-black text-crimson-600 tabular-nums shrink-0">
+              0.00 s
             </span>
           </div>
-          <span id="sim-ms-display" class="font-mono text-2xl sm:text-3xl font-black text-crimson-600 tabular-nums">
-            0.00 s
-          </span>
+
+          <!-- 4-Stage Pipeline -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="sim-nodes">
+            <div data-node="1" class="sim-node rounded-lg border-2 border-black/25 bg-white p-3.5 transition-all">
+              <div class="sim-node-meta font-mono text-[10px] font-bold text-black/70">STEP 01</div>
+              <div class="sim-node-title font-extrabold text-sm text-black mt-1">Tap 'confirm'</div>
+              <div class="sim-node-desc text-xs text-black/75 mt-0.5">Transaction approved by user</div>
+            </div>
+
+            <div data-node="2" class="sim-node rounded-lg border-2 border-black/25 bg-white p-3.5 transition-all">
+              <div id="sim-node2-meta" class="sim-node-meta font-mono text-[10px] font-bold text-black/70">STEP 02</div>
+              <div id="sim-node2-title" class="sim-node-title font-extrabold text-sm text-black mt-1">Money mule account</div>
+              <div id="sim-node2-desc" class="sim-node-desc text-xs text-black/75 mt-0.5">Money lands instantly</div>
+            </div>
+
+            <div data-node="3" class="sim-node rounded-lg border-2 border-black/25 bg-white p-3.5 transition-all">
+              <div id="sim-node3-meta" class="sim-node-meta font-mono text-[10px] font-bold text-black/70">STEP 03</div>
+              <div id="sim-node3-title" class="sim-node-title font-extrabold text-sm text-black mt-1">Multiple mule layers</div>
+              <div id="sim-node3-desc" class="sim-node-desc text-xs text-black/75 mt-0.5">Moved out in seconds</div>
+            </div>
+
+            <div data-node="4" class="sim-node rounded-lg border-2 border-black/25 bg-white p-3.5 transition-all">
+              <div id="sim-node4-meta" class="sim-node-meta font-mono text-[10px] font-bold text-black/70">STEP 04</div>
+              <div id="sim-node4-title" class="sim-node-title font-extrabold text-sm text-black mt-1">E-wallet, crypto or ATM</div>
+              <div id="sim-node4-desc" class="sim-node-desc text-xs text-black/75 mt-0.5">Cross-bank trace up to 14 days</div>
+            </div>
+          </div>
+
+          <!-- Progress Track -->
+          <div class="w-full h-3 rounded-full bg-white border border-black overflow-hidden">
+            <div id="sim-progress" class="h-full bg-crimson-600 w-0"></div>
+          </div>
+
+          <!-- Action Controls -->
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+              <button type="button" id="sim-start-btn" onclick="startTransferSim()"
+                class="w-full sm:w-auto px-5 py-3 rounded-lg bg-crimson-600 hover:bg-crimson-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+                Start Instant / QR Transfer →
+              </button>
+              <button type="button" id="sim-freeze-btn" onclick="triggerKillSwitch()" disabled
+                class="hidden w-full sm:w-auto px-6 py-3 rounded-lg bg-black hover:bg-black/90 text-white font-black text-xs sm:text-sm border-2 border-crimson-600 shadow-sm animate-pulse transition">
+                REPORT TO NSRC HOTLINE!
+              </button>
+            </div>
+            <span id="sim-mode-hint" class="text-xs font-mono text-black/75">
+              Instant transfer / QR: moves out in seconds.
+            </span>
+          </div>
+
+          <!-- Simulation Output Banner -->
+          <div id="sim-result-panel" class="hidden rounded-lg border-2 p-4 animate-fade-up">
+            <div id="sim-result-title" class="font-black text-sm uppercase"></div>
+            <p id="sim-result-desc" class="text-xs sm:text-sm mt-1 leading-relaxed"></p>
+          </div>
         </div>
 
-        <!-- 4-Stage Pipeline (Matches PDF 4 wording) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="sim-nodes">
-          <div data-node="1" class="sim-node rounded border border-black/30 bg-white p-3.5 transition-all">
-            <div class="sim-node-meta font-mono text-[10px] font-bold text-black/70">STEP 01</div>
-            <div class="sim-node-title font-extrabold text-sm text-black mt-1">Tap 'confirm'</div>
-            <div class="sim-node-desc text-xs text-black/75 mt-0.5">Transaction approved by user</div>
+        <!-- Game Part 2: 5-Question Decision Check -->
+        <div class="rounded-lg bg-white border-2 border-black p-5 sm:p-7 space-y-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-black/20">
+            <div class="space-y-1">
+              <div class="font-mono text-[11px] font-extrabold uppercase text-crimson-600">PART 2 // 5-STEP DECISION GAME</div>
+              <h3 class="text-lg sm:text-xl font-black text-black">Can You Follow All 5 Steps?</h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-xs font-extrabold px-3 py-1.5 rounded bg-black text-white">
+                SCORE: <span id="quiz-score-val">0 / 5</span>
+              </span>
+              <span class="font-mono text-[11px] font-bold px-2.5 py-1.5 rounded border border-black text-black" id="quiz-progress-val">
+                0 / 5 ANSWERED
+              </span>
+            </div>
           </div>
 
-          <div data-node="2" class="sim-node rounded border border-black/30 bg-white p-3.5 transition-all">
-            <div id="sim-node2-meta" class="sim-node-meta font-mono text-[10px] font-bold text-black/70">STEP 02</div>
-            <div id="sim-node2-title" class="sim-node-title font-extrabold text-sm text-black mt-1">Money mule account</div>
-            <div id="sim-node2-desc" class="sim-node-desc text-xs text-black/75 mt-0.5">Money lands instantly</div>
-          </div>
-
-          <div data-node="3" class="sim-node rounded border border-black/30 bg-white p-3.5 transition-all">
-            <div id="sim-node3-meta" class="sim-node-meta font-mono text-[10px] font-bold text-black/70">STEP 03</div>
-            <div id="sim-node3-title" class="sim-node-title font-extrabold text-sm text-black mt-1">Multiple mule layers</div>
-            <div id="sim-node3-desc" class="sim-node-desc text-xs text-black/75 mt-0.5">Moved out in seconds</div>
-          </div>
-
-          <div data-node="4" class="sim-node rounded border border-black/30 bg-white p-3.5 transition-all">
-            <div id="sim-node4-meta" class="sim-node-meta font-mono text-[10px] font-bold text-black/70">STEP 04</div>
-            <div id="sim-node4-title" class="sim-node-title font-extrabold text-sm text-black mt-1">E-wallet, crypto or ATM</div>
-            <div id="sim-node4-desc" class="sim-node-desc text-xs text-black/75 mt-0.5">Cross-bank trace up to 14 days</div>
-          </div>
+          <div id="overcome-quiz-container" class="space-y-5"></div>
         </div>
+      </section>
 
-        <!-- Progress Track -->
-        <div class="w-full h-3 rounded-full bg-white border border-black overflow-hidden">
-          <div id="sim-progress" class="h-full bg-crimson-600 w-0"></div>
+    </main>
+
+    <!-- ===================================================================
+         FOOTER
+         =================================================================== -->
+    <footer class="bg-black text-white border-t-2 border-crimson-600 mt-14">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs">
+        <div class="space-y-1">
+          <div class="font-black text-white text-sm tracking-tight uppercase">JEJAK WANG LESAP</div>
+          <p class="text-white/75">Money Scam: Do You Get Your Money Back? — Investigative Journalism &amp; Research Project.</p>
         </div>
-
-        <!-- Action Controls -->
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
-            <button id="sim-start-btn" onclick="startTransferSim()"
-              class="w-full sm:w-auto px-5 py-3 rounded bg-crimson-600 hover:bg-crimson-700 text-white font-bold text-xs sm:text-sm transition">
-              Start Instant / QR Transfer →
-            </button>
-            <button id="sim-freeze-btn" onclick="triggerKillSwitch()" disabled
-              class="hidden w-full sm:w-auto px-6 py-3 rounded bg-black hover:bg-black/90 text-white font-black text-xs sm:text-sm border-2 border-crimson-600 animate-pulse transition">
-              REPORT TO NSRC HOTLINE!
-            </button>
-          </div>
-          <span id="sim-mode-hint" class="text-xs font-mono text-black/75">
-            Instant transfer / QR: moves out in seconds.
-          </span>
-        </div>
-
-        <!-- Simulation Output Banner -->
-        <div id="sim-result-panel" class="hidden rounded border p-4">
-          <div id="sim-result-title" class="font-black text-sm uppercase"></div>
-          <p id="sim-result-desc" class="text-xs sm:text-sm mt-1 leading-relaxed"></p>
+        <div class="flex flex-wrap items-center gap-4 font-mono text-xs font-bold">
+          <a href="#media-articles" class="text-crimson-600 hover:underline transition">READ ARTICLE</a>
+          <a href="#top" class="text-white hover:text-crimson-600 transition">BACK TO TOP ↑</a>
         </div>
       </div>
-
-      <!-- Game Part 2: 5-Question Decision Check (Strictly from PDF 4 Points 1-5) -->
-      <div class="rounded-lg bg-white border-2 border-black p-5 sm:p-7 space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-black/20">
-          <div class="space-y-1">
-            <div class="font-mono text-[11px] font-extrabold uppercase text-crimson-600">PART 2 // 5-STEP DECISION GAME</div>
-            <h3 class="text-lg sm:text-xl font-black text-black">Can You Follow All 5 Steps?</h3>
-          </div>
-          <div class="font-mono text-xs font-extrabold px-3 py-1.5 rounded bg-black text-white">
-            SCORE: <span id="quiz-score-val">0 / 5</span>
-          </div>
-        </div>
-
-        <div id="overcome-quiz-container" class="space-y-5"></div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- =====================================================================
-       FOOTER
-       ===================================================================== -->
-  <footer class="bg-black text-white border-t border-black mt-12">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs">
-      <div class="space-y-1">
-        <div class="font-black text-white text-sm tracking-tight uppercase">JEJAK WANG LESAP</div>
-        <p class="text-white/75">Money Scam: Do You Get Your Money Back? — Investigative Journalism &amp; Research Project.</p>
-      </div>
-      <a href="#top" class="font-mono text-xs font-bold text-white hover:text-crimson-600 transition">
-        BACK TO TOP ↑
-      </a>
-    </div>
-  </footer>
+    </footer>
   </div>
 
   <!-- =====================================================================
@@ -571,12 +773,117 @@
        ===================================================================== -->
   <script>
     /* ---------------------------------------------------------------------
-       1. RECOGNIZABLE RINGGIT MALAYSIA BANKNOTE SVG GENERATOR (3-Colour Pure)
+       1. UTILITIES: HTML Escaping, Safe Clipboard & Toast Feedback
        --------------------------------------------------------------------- */
-    function createWalkingRinggitSVG(uid) {
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message, isError = false) {
+      try {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto px-4 py-2.5 rounded-lg border-2 font-mono text-xs font-extrabold shadow-lg animate-fade-up ${
+          isError
+            ? 'bg-crimson-600 text-white border-black'
+            : 'bg-black text-white border-crimson-600'
+        }`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 2400);
+      } catch (err) {}
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      try {
+        const input = document.createElement('textarea');
+        input.value = text;
+        input.setAttribute('readonly', '');
+        input.style.position = 'fixed';
+        input.style.opacity = '0';
+        input.style.left = '-9999px';
+        document.body.appendChild(input);
+        input.select();
+        const ok = document.execCommand('copy');
+        input.remove();
+        showToast(ok ? successMsg : `Copy ready: ${text}`, !ok);
+      } catch (err) {
+        showToast(`Value: ${text}`, true);
+      }
+    }
+
+    function safeReplaceUrlPath() {
+      try {
+        if (window.location.search.includes('article=') || (window.location.hash && window.location.hash.startsWith('#article-'))) {
+          window.history.replaceState(null, '', window.location.pathname);
+        }
+      } catch (err) {}
+    }
+
+    /* ---------------------------------------------------------------------
+       2. SYNTHESIZED WEB AUDIO SFX (Zero External Audio Dependencies)
+       --------------------------------------------------------------------- */
+    let audioCtx = null;
+    let sfxEnabled = true;
+
+    function getAudioCtx() {
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function playTone(freq, duration, type = 'sine', volume = 0.05) {
+      if (!sfxEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(volume, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (err) {}
+    }
+
+    function toggleSfx() {
+      sfxEnabled = !sfxEnabled;
+      const btn = document.getElementById('sfx-toggle-btn');
+      const label = document.getElementById('sfx-label');
+      if (btn) btn.setAttribute('aria-pressed', String(sfxEnabled));
+      if (label) label.textContent = sfxEnabled ? 'SFX: ON' : 'SFX: OFF';
+      if (sfxEnabled) playTone(520, 0.09, 'triangle', 0.045);
+    }
+
+    /* ---------------------------------------------------------------------
+       3. WALKING RINGGIT MALAYSIA BANKNOTE SVG GENERATOR (3-Colour Pure)
+       --------------------------------------------------------------------- */
+    function createWalkingRinggitSVG() {
       return `
         <svg width="136" height="92" viewBox="0 0 136 92" xmlns="http://www.w3.org/2000/svg" class="roam-bill-bob">
-          <!-- Red Ground Shadow Swoosh -->
           <path d="M22 82 Q68 89 114 80 Q82 85 32 84 Z" fill="#C82323" stroke="#000000" stroke-width="1" />
 
           <!-- Walking Legs -->
@@ -599,16 +906,15 @@
             <circle cx="129" cy="50.5" r="3" fill="#FFFFFF" stroke="#000000" stroke-width="1.3" />
           </g>
 
-          <!-- Ringgit Malaysia Banknote Frame -->
+          <!-- Banknote Frame -->
           <rect x="15" y="6" width="106" height="54" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.8" />
           <rect x="18" y="9" width="100" height="48" rx="2.5" fill="#C82323" />
 
-          <!-- Left White Watermark Panel -->
+          <!-- Watermark Panel & Security Thread -->
           <rect x="20" y="11" width="24" height="44" rx="2" fill="#FFFFFF" />
-          <!-- Security Thread -->
           <line x1="47" y1="9" x2="47" y2="57" stroke="#FFFFFF" stroke-width="1.2" stroke-dasharray="3 1.5" />
 
-          <!-- Clear "RINGGIT MALAYSIA" & "BANK NEGARA MALAYSIA" Labels -->
+          <!-- Labels -->
           <text x="51" y="15.5" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="900" font-size="4.8" letter-spacing="0.2">BANK NEGARA MALAYSIA</text>
           <text x="51" y="21" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="900" font-size="5.6" letter-spacing="0.3">RINGGIT MALAYSIA</text>
 
@@ -622,14 +928,14 @@
             <circle cx="0" cy="0" r="2.5" fill="#C82323" />
           </g>
 
-          <!-- Portrait with Tengkolok Diraja -->
+          <!-- Stylized Portrait -->
           <g transform="translate(97, 36)">
             <path d="M-14 19 C-14 9, 14 9, 14 19 Z" fill="#000000" stroke="#FFFFFF" stroke-width="0.8" />
             <ellipse cx="0" cy="2" rx="6.5" ry="7.8" fill="#FFFFFF" stroke="#000000" stroke-width="1" />
             <path d="M-8 -3 L-5 -11 L0 -8 L6 -12.5 L8.5 -3 Q0 -1 -8 -3 Z" fill="#000000" stroke="#FFFFFF" stroke-width="0.8" />
           </g>
 
-          <!-- Unmistakable "RM10" & Denomination Numerals -->
+          <!-- RM10 Markings -->
           <text x="32" y="24" text-anchor="middle" fill="#C82323" font-family="Inter, sans-serif" font-weight="900" font-size="11.5">RM10</text>
           <text x="32" y="34" text-anchor="middle" fill="#000000" font-family="JetBrains Mono, monospace" font-weight="800" font-size="4.4">RINGGIT</text>
           <text x="114" y="20" text-anchor="end" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="900" font-size="11">10</text>
@@ -639,8 +945,17 @@
     }
 
     /* ---------------------------------------------------------------------
-       2. MAIN INVESTIGATIVE ARTICLE (Strictly from PDF 1, Zero Em-Dashes)
+       4. SOURCE DATA (Strictly Preserved From Investigative Reports)
        --------------------------------------------------------------------- */
+    const CRIME_CHART_DATA = [
+      { name: 'Non-Existent Investments', losses: { 2023: 472.16, 2024: 848.63, 2025: 1470.00 }, cases: { 2023: 5386, 2024: 6337, 2025: 9603 }, lossLabels: { 2023: 'RM472.16M', 2024: 'RM848.63M', 2025: 'RM1.47B' } },
+      { name: 'Telecommunication Crime',  losses: { 2023: 352.94, 2024: 497.12, 2025: 802.47  }, cases: { 2023: 10346, 2024: 14684, 2025: 28388 }, lossLabels: { 2023: 'RM352.94M', 2024: 'RM497.12M', 2025: 'RM802.47M' } },
+      { name: 'E-Finance Crime',          losses: { 2023: 105.09, 2024: 65.51,  2025: 458.79  }, cases: { 2023: 2092, 2024: 1812, 2025: 5159 }, lossLabels: { 2023: 'RM105.09M', 2024: 'RM65.51M', 2025: 'RM458.79M' } },
+      { name: 'E-Commerce Crime',         losses: { 2023: 204.00, 2024: 70.84,  2025: 129.76  }, cases: { 2023: 11473, 2024: 7662, 2025: 13979 }, lossLabels: { 2023: 'RM204.00M', 2024: 'RM70.84M', 2025: 'RM129.76M' } },
+      { name: 'Non-Existent Loans',       losses: { 2023: 40.73,  2024: 46.23,  2025: 66.57   }, cases: { 2023: 4263, 2024: 4103, 2025: 8054 }, lossLabels: { 2023: 'RM40.73M', 2024: 'RM46.23M', 2025: 'RM66.57M' } },
+      { name: 'Love Scams',               losses: { 2023: 43.92,  2024: 45.87,  2025: 47.44   }, cases: { 2023: 935, 2024: 770, 2025: 1021 }, lossLabels: { 2023: 'RM43.92M', 2024: 'RM45.87M', 2025: 'RM47.44M' } }
+    ];
+
     const MAIN_ARTICLE = {
       id: 'art-main',
       label: 'MAIN ARTICLE',
@@ -765,9 +1080,6 @@
       ]
     };
 
-    /* ---------------------------------------------------------------------
-       3. THREE VICTIM ARTICLES (Strictly from PDF 2 & PDF 3, Zero Em-Dashes)
-       --------------------------------------------------------------------- */
     const VICTIM_ARTICLES = [
       {
         id: 'vic-art-siti',
@@ -776,7 +1088,6 @@
         label: 'VICTIM ARTICLE 01',
         title: 'Online Business Owner Almost Loss RM2,100 to Loan Scammer',
         subtitle: 'Puan Siti Nur Aisyah Sokri, 31',
-        excerpt: 'Desperate to pay her business debt, an online business owner, Puan Siti Nur Aisyah Sokri, 31, went looking for a business loan on Facebook that finally trapped her as a scam victim.',
         blocks: [
           { type: 'p', text: 'Desperate to pay her business debt, an online business owner, Puan Siti Nur Aisyah Sokri, 31, went looking for a business loan on Facebook that finally trapped her as a scam victim. It began in a Facebook group dedicated to loan applications when she responded to an advertisement from someone claiming to represent a loan agency.' },
           { type: 'p', text: 'Initially, the process appeared legitimate and convincing, with a representative meeting her in person to collect her business registration document and bank statement. However, the agent later claimed her CTOS record was too poor for a standard loan and suggested Puan Siti Nur Aisyah Sokri take a special loan instead that required her to pay an upfront RM100 fee to clear her poor record.' },
@@ -799,7 +1110,6 @@
         label: 'VICTIM ARTICLE 02',
         title: 'Man Recovers RM1,700 a Year After Falling for Telegram Apple Watch Scam',
         subtitle: 'Encik Mohammad Noor Rabbani Ahmad, 29',
-        excerpt: 'A man who lost RM1,700 in an online shopping scam has successfully recovered his money in full a year after lodging a police report.',
         blocks: [
           { type: 'p', text: 'A man who lost RM1,700 in an online shopping scam has successfully recovered his money in full a year after lodging a police report.' },
           { type: 'p', text: 'It all started when Encik Mohammad Noor Rabbani Ahmad browsed Facebook Marketplace for a secondhand Apple Watch and became interested in an advertisement listing the Apple Smart Watch for just RM300.' },
@@ -820,7 +1130,6 @@
         label: 'VICTIM ARTICLE 03',
         title: 'The Cost of "Easy Money": A Streetwear Reseller\'s Loss Every Month',
         subtitle: 'Encik Muhammad Harith Mirza Mohd Zakuan',
-        excerpt: 'Finding an extra income as a student can be considered normal, however being brave to start a business using a big capital can be very risky especially for a beginner.',
         blocks: [
           { type: 'p', text: 'Finding an extra income as a student can be considered normal, however being brave enough to start a business using big capital can be very risky, especially for a beginner.' },
           { type: 'p', text: 'Encik Muhammad Harith Mirza Mohd Zakuan was brave enough to start big by reselling hyped streetwear brands like Supreme and Carhartt, as he saw this opportunity as a shortcut to "easy money".' },
@@ -835,9 +1144,6 @@
       }
     ];
 
-    /* ---------------------------------------------------------------------
-       4. VICTIM DOSSIERS (Strictly aligned with PDF 2 & PDF 3)
-       --------------------------------------------------------------------- */
     const VICTIM_CASES = [
       {
         id: 'vic-siti',
@@ -891,785 +1197,6 @@
         ]
       }
     ];
-
-    /* ---------------------------------------------------------------------
-       5. STATE, MODAL & HYBRID NEW-TAB / FULL-PAGE ARTICLE READER
-       --------------------------------------------------------------------- */
-    let activeVictimArticleId = VICTIM_ARTICLES[0].id;
-    let currentVictimsView = 'dossiers';
-    let useAltEmbed = false;
-    let openedViaNewTabRoute = false;
-
-    function getArticleById(articleId) {
-      if (articleId === MAIN_ARTICLE.id) return { kind: 'main', data: MAIN_ARTICLE };
-      const vic = VICTIM_ARTICLES.find(a => a.id === articleId);
-      if (vic) return { kind: 'victim', data: vic };
-      return { kind: 'main', data: MAIN_ARTICLE };
-    }
-
-    function openContentModal(tag, title, bodyHtml) {
-      const modal = document.getElementById('content-modal');
-      const tagEl = document.getElementById('modal-tag');
-      const titleEl = document.getElementById('modal-title');
-      const bodyEl = document.getElementById('modal-body');
-      if (!modal || !bodyEl) return;
-
-      if (tagEl) tagEl.textContent = tag;
-      if (titleEl) titleEl.textContent = title;
-      bodyEl.innerHTML = bodyHtml;
-      modal.classList.remove('hidden');
-      document.body.classList.add('overflow-hidden');
-    }
-
-    function closeContentModal() {
-      const modal = document.getElementById('content-modal');
-      if (!modal) return;
-      modal.classList.add('hidden');
-      const reader = document.getElementById('article-reader-view');
-      if (!reader || reader.classList.contains('hidden')) {
-        document.body.classList.remove('overflow-hidden');
-      }
-    }
-
-    document.addEventListener('click', (e) => {
-      const modal = document.getElementById('content-modal');
-      if (modal && !modal.classList.contains('hidden') && e.target === modal.firstElementChild) {
-        closeContentModal();
-      }
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        closeContentModal();
-        closeFullPageReader();
-      }
-    });
-
-    function switchFeaturedServer() {
-      const iframe = document.getElementById('featured-yt-iframe');
-      if (!iframe) return;
-      useAltEmbed = !useAltEmbed;
-      iframe.src = useAltEmbed
-        ? 'https://youtu.be/Zo1WZnVVP8I?si=baGva-2RYcMyDsTf'
-        : 'https://youtu.be/Zo1WZnVVP8I?si=baGva-2RYcMyDsTf;
-    }
-
-    function handleOpenArticle(event, articleId) {
-      closeContentModal();
-
-      const isTopWindow = (window.self === window.top);
-      const isHttp = (window.location.protocol === 'http:' || window.location.protocol === 'https:');
-
-      if (isTopWindow && isHttp) {
-        return true;
-      }
-
-      if (event) event.preventDefault();
-
-      try {
-        const standaloneHtml = buildStandaloneArticleHTML(articleId);
-        const blob = new Blob([standaloneHtml], { type: 'text/html' });
-        const blobUrl = URL.createObjectURL(blob);
-        const win = window.open(blobUrl, '_blank');
-        if (win) {
-          return false;
-        }
-      } catch (err) {}
-
-      openFullPageReader(articleId, false);
-      return false;
-    }
-
-    function openFullPageReader(articleId, fromNewTabHash = false) {
-      const resolved = getArticleById(articleId);
-      const reader = document.getElementById('article-reader-view');
-      const mainWrapper = document.getElementById('main-site-wrapper');
-      const moneyLayer = document.getElementById('roaming-money-layer');
-      const contentEl = document.getElementById('reader-article-content');
-      const closeTabBtn = document.getElementById('reader-close-tab-btn');
-      if (!reader || !contentEl) return;
-
-      openedViaNewTabRoute = fromNewTabHash;
-      if (closeTabBtn) {
-        closeTabBtn.classList.toggle('hidden', !fromNewTabHash);
-      }
-      if (mainWrapper) mainWrapper.classList.add('hidden');
-      if (moneyLayer) moneyLayer.classList.add('hidden');
-
-      if (resolved.kind === 'main') {
-        const art = resolved.data;
-        const renderQuotes = (quotes) => (quotes || []).map(q => `
-          <blockquote class="my-6 pl-5 py-1 bg-white border-l-4 border-black">
-            <p class="text-base sm:text-lg font-bold italic text-black leading-relaxed">${q.text}</p>
-            <footer class="mt-2 font-mono text-[11px] font-extrabold uppercase text-crimson-600">${q.attribution}</footer>
-          </blockquote>
-        `).join('');
-
-        const categoriesHtml = (art.crimeCategories || []).length ? `
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-6">
-            ${art.crimeCategories.map(c => `
-              <div class="rounded bg-white border border-black border-t-4 border-t-crimson-600 p-4 space-y-1.5">
-                <div class="font-black text-sm sm:text-base text-black">${c.name}</div>
-                <p class="text-xs sm:text-[13px] text-black leading-relaxed">${c.detail}</p>
-              </div>
-            `).join('')}
-          </div>
-        ` : '';
-
-        const sectionsHtml = art.sections.map(sec => `
-          <section class="space-y-4 pt-4">
-            <h2 class="text-xl sm:text-2xl font-black text-black border-l-4 border-crimson-600 pl-3.5 leading-snug">
-              ${sec.heading}
-            </h2>
-            ${(sec.paragraphs || []).map(p => `<p class="text-sm sm:text-base text-black leading-relaxed">${p}</p>`).join('')}
-            ${sec.showCategories ? categoriesHtml : ''}
-            ${renderQuotes(sec.quotes)}
-            ${(sec.afterQuoteParagraphs || []).map(p => `<p class="text-sm sm:text-base text-black leading-relaxed">${p}</p>`).join('')}
-            ${renderQuotes(sec.secondQuotes)}
-            ${(sec.closingParagraphs || []).map(p => `<p class="text-sm sm:text-base text-black leading-relaxed">${p}</p>`).join('')}
-            ${(sec.numberedItems || []).length ? `
-              <div class="space-y-4 pt-2">
-                ${sec.numberedItems.map(item => `
-                  <div class="rounded bg-white border border-black/25 border-l-4 border-l-crimson-600 p-4 space-y-1.5">
-                    <h3 class="text-base sm:text-lg font-black text-black">${item.title}</h3>
-                    <p class="text-sm sm:text-[15px] text-black leading-relaxed">${item.body}</p>
-                  </div>
-                `).join('')}
-              </div>
-            ` : ''}
-          </section>
-        `).join('');
-
-        contentEl.innerHTML = `
-          <header class="space-y-3 pb-6 border-b-2 border-black">
-            <div class="font-mono text-xs font-extrabold uppercase text-crimson-600">${art.label}</div>
-            <h1 class="text-2xl sm:text-4xl font-black text-black leading-tight">${art.title}</h1>
-            <p class="text-base sm:text-xl font-bold text-black/85 leading-snug">${art.subtitle}</p>
-          </header>
-
-          <div class="space-y-4">
-            ${art.openingParagraphs.map(p => `<p class="text-sm sm:text-base text-black leading-relaxed">${p}</p>`).join('')}
-          </div>
-
-          <div class="space-y-6">${sectionsHtml}</div>
-
-          <div class="pt-8 mt-8 border-t border-black/20 flex flex-wrap items-center justify-between gap-3">
-            <button onclick="closeFullPageReader()"
-              class="px-5 py-2.5 rounded bg-black text-white hover:bg-black/90 font-mono text-xs font-extrabold uppercase transition">
-              ← Return to Main Page
-            </button>
-            <span class="font-mono text-xs font-bold text-black/70">JEJAK WANG LESAP</span>
-          </div>
-        `;
-      } else {
-        const vic = resolved.data;
-        const blocksHtml = vic.blocks.map(b => {
-          if (b.type === 'q') {
-            return `
-              <blockquote class="my-5 pl-5 py-1 bg-white border-l-4 border-crimson-600">
-                <p class="text-base sm:text-lg font-bold italic text-black leading-relaxed">${b.text}</p>
-              </blockquote>
-            `;
-          }
-          return `<p class="text-sm sm:text-base text-black leading-relaxed">${b.text}</p>`;
-        }).join('');
-
-        contentEl.innerHTML = `
-          <header class="space-y-3 pb-6 border-b-2 border-black">
-            <div class="font-mono text-xs font-extrabold uppercase text-crimson-600">${vic.label}</div>
-            <h1 class="text-2xl sm:text-4xl font-black text-black leading-tight">${vic.title}</h1>
-            <p class="text-sm sm:text-base font-bold text-black/80">${vic.subtitle}</p>
-          </header>
-
-          <div class="space-y-4">${blocksHtml}</div>
-
-          <div class="pt-8 mt-8 border-t border-black/20 flex flex-wrap items-center justify-between gap-3">
-            <button onclick="closeFullPageReader()"
-              class="px-5 py-2.5 rounded bg-black text-white hover:bg-black/90 font-mono text-xs font-extrabold uppercase transition">
-              ← Return to Main Page
-            </button>
-            <a href="?article=${MAIN_ARTICLE.id}#article-${MAIN_ARTICLE.id}" target="_blank" rel="noopener noreferrer"
-              onclick="return handleOpenArticle(event, '${MAIN_ARTICLE.id}')"
-              class="px-5 py-2.5 rounded bg-crimson-600 hover:bg-crimson-700 text-white font-mono text-xs font-extrabold uppercase transition">
-              Read Main Article →
-            </a>
-          </div>
-        `;
-      }
-
-      reader.classList.remove('hidden');
-      window.scrollTo(0, 0);
-    }
-
-    function closeFullPageReader() {
-      const reader = document.getElementById('article-reader-view');
-      const mainWrapper = document.getElementById('main-site-wrapper');
-      const moneyLayer = document.getElementById('roaming-money-layer');
-      if (!reader) return;
-      reader.classList.add('hidden');
-      if (mainWrapper) mainWrapper.classList.remove('hidden');
-      if (moneyLayer && typeof roamingEnabled !== 'undefined') {
-        moneyLayer.classList.toggle('hidden', !roamingEnabled);
-      }
-      document.body.classList.remove('overflow-hidden');
-      if (window.location.search.includes('article=') || (window.location.hash && window.location.hash.startsWith('#article-'))) {
-        history.replaceState(null, '', window.location.pathname);
-      }
-    }
-
-    function closeArticleTabOrReturn() {
-      try { window.close(); } catch (e) {}
-      closeFullPageReader();
-    }
-
-    function buildStandaloneArticleHTML(articleId) {
-      const resolved = getArticleById(articleId);
-      let titleText = '';
-      let metaText = '';
-      let subtitleText = '';
-      let bodyContentHtml = '';
-
-      if (resolved.kind === 'main') {
-        const art = resolved.data;
-        titleText = art.title;
-        metaText = art.label;
-        subtitleText = art.subtitle;
-
-        const renderQuotes = (quotes) => (quotes || []).map(q => `
-          <blockquote class="pullquote">
-            <p>${q.text}</p>
-            <cite>${q.attribution}</cite>
-          </blockquote>
-        `).join('');
-
-        const categoriesHtml = (art.crimeCategories || []).length ? `
-          <div class="cat-grid">
-            ${art.crimeCategories.map(c => `
-              <div class="cat-card">
-                <div class="cat-title">${c.name}</div>
-                <p class="cat-detail">${c.detail}</p>
-              </div>
-            `).join('')}
-          </div>
-        ` : '';
-
-        bodyContentHtml = `
-          <section class="article-section">
-            ${art.openingParagraphs.map(p => `<p>${p}</p>`).join('')}
-          </section>
-          ${art.sections.map(sec => `
-            <section class="article-section">
-              <h2>${sec.heading}</h2>
-              ${(sec.paragraphs || []).map(p => `<p>${p}</p>`).join('')}
-              ${sec.showCategories ? categoriesHtml : ''}
-              ${renderQuotes(sec.quotes)}
-              ${(sec.afterQuoteParagraphs || []).map(p => `<p>${p}</p>`).join('')}
-              ${renderQuotes(sec.secondQuotes)}
-              ${(sec.closingParagraphs || []).map(p => `<p>${p}</p>`).join('')}
-              ${(sec.numberedItems || []).map(item => `
-                <div class="step-card">
-                  <div class="step-title">${item.title}</div>
-                  <p>${item.body}</p>
-                </div>
-              `).join('')}
-            </section>
-          `).join('')}
-        `;
-      } else {
-        const vic = resolved.data;
-        titleText = vic.title;
-        metaText = vic.label;
-        subtitleText = vic.subtitle;
-        bodyContentHtml = vic.blocks.map(b => {
-          if (b.type === 'q') {
-            return `<blockquote class="pullquote pullquote-red"><p>${b.text}</p></blockquote>`;
-          }
-          return `<p>${b.text}</p>`;
-        }).join('');
-      }
-
-      return `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${titleText} | JEJAK WANG LESAP</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
-  <style>
-    body { margin: 0; background: #FFFFFF; color: #000000; font-family: 'Inter', sans-serif; line-height: 1.75; }
-    .topbar { background: #000000; color: #FFFFFF; padding: 16px 24px; border-bottom: 2px solid #C82323; position: sticky; top: 0; z-index: 20; }
-    .topbar-inner { max-width: 800px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
-    .brand { font-weight: 900; text-transform: uppercase; font-size: 15px; }
-    .close-btn { background: #C82323; color: #FFFFFF; border: none; padding: 8px 14px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 800; cursor: pointer; }
-    main { max-width: 800px; margin: 0 auto; padding: 44px 24px 80px; }
-    .meta { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 800; color: #C82323; text-transform: uppercase; margin-bottom: 12px; }
-    h1 { font-size: clamp(26px, 5vw, 40px); font-weight: 900; line-height: 1.12; color: #000000; margin: 0 0 12px; }
-    .sub { font-size: 18px; font-weight: 700; color: #000000; line-height: 1.4; margin-bottom: 30px; padding-bottom: 18px; border-bottom: 2px solid #000000; }
-    .article-section { margin-bottom: 34px; }
-    h2 { font-size: clamp(20px, 3.2vw, 25px); font-weight: 900; color: #000000; margin: 30px 0 14px; line-height: 1.25; border-left: 4px solid #C82323; padding-left: 12px; }
-    p { font-size: 16px; color: #000000; margin: 0 0 16px; }
-    .pullquote { margin: 24px 0; padding: 6px 0 6px 18px; background: #FFFFFF; border-left: 4px solid #000000; }
-    .pullquote-red { border-left-color: #C82323; }
-    .pullquote p { font-size: 16.5px; font-weight: 700; font-style: italic; color: #000000; margin: 0 0 8px; }
-    .pullquote cite { display: block; font-style: normal; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 800; color: #C82323; text-transform: uppercase; }
-    .cat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 22px 0 28px; }
-    .cat-card { background: #FFFFFF; border: 1px solid #000000; border-top: 4px solid #C82323; padding: 14px 16px; }
-    .cat-title { font-weight: 900; font-size: 15px; color: #000000; margin-bottom: 8px; }
-    .cat-detail { font-size: 13.5px; color: #000000; margin: 0; line-height: 1.6; }
-    .step-card { background: #FFFFFF; border: 1px solid #000000; border-left: 4px solid #C82323; padding: 14px 18px; margin-bottom: 14px; }
-    .step-title { font-weight: 900; font-size: 15.5px; color: #000000; margin-bottom: 6px; }
-    .step-card p { font-size: 14.5px; margin: 0; }
-  </style>
-</head>
-<body>
-  <div class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">JEJAK WANG LESAP</div>
-      <button class="close-btn" onclick="window.close()">CLOSE TAB ✕</button>
-    </div>
-  </div>
-  <main>
-    <div class="meta">${metaText}</div>
-    <h1>${titleText}</h1>
-    <div class="sub">${subtitleText}</div>
-    ${bodyContentHtml}
-  </main>
-</body>
-</html>`;
-    }
-
-    function checkArticleHashRoute() {
-      const params = new URLSearchParams(window.location.search);
-      const queryArt = params.get('article');
-      const h = window.location.hash || '';
-      if (queryArt) {
-        openFullPageReader(queryArt, true);
-      } else if (h.startsWith('#article-')) {
-        const id = h.replace('#article-', '');
-        openFullPageReader(id, true);
-      }
-    }
-
-    /* ---------------------------------------------------------------------
-       6. RENDER MAIN ARTICLE CARD
-       --------------------------------------------------------------------- */
-    function renderMainArticleCard() {
-      const list = document.getElementById('articles-list');
-      if (!list) return;
-      list.innerHTML = `
-        <article class="rounded-lg border-2 border-black border-t-4 border-t-crimson-600 bg-white p-5 sm:p-6 space-y-3">
-          <div class="font-mono text-[11px] font-extrabold uppercase text-crimson-600">
-            ${MAIN_ARTICLE.label}
-          </div>
-          <h3 class="text-xl sm:text-2xl font-black text-black leading-snug">
-            <a href="?article=${MAIN_ARTICLE.id}#article-${MAIN_ARTICLE.id}" target="_blank" rel="noopener noreferrer"
-              onclick="return handleOpenArticle(event, '${MAIN_ARTICLE.id}')"
-              class="hover:text-crimson-600 transition">
-              ${MAIN_ARTICLE.title}
-            </a>
-          </h3>
-          <p class="text-sm sm:text-[15px] font-bold text-black/85">
-            ${MAIN_ARTICLE.subtitle}
-          </p>
-          <p class="text-xs sm:text-[13.5px] text-black/85 leading-relaxed">
-            ${MAIN_ARTICLE.excerpt}
-          </p>
-          <div class="pt-2 flex flex-wrap items-center gap-3">
-            <a href="?article=${MAIN_ARTICLE.id}#article-${MAIN_ARTICLE.id}" target="_blank" rel="noopener noreferrer"
-              onclick="return handleOpenArticle(event, '${MAIN_ARTICLE.id}')"
-              class="inline-flex items-center justify-center px-5 py-2.5 rounded bg-crimson-600 hover:bg-crimson-700 text-white font-bold text-xs tracking-wide transition">
-              Read Full Article (New Tab) →
-            </a>
-            <button type="button" onclick="openFullPageReader('${MAIN_ARTICLE.id}', false)"
-              class="inline-flex items-center justify-center px-4 py-2.5 rounded border border-black bg-white hover:bg-black hover:text-white text-black font-mono text-xs font-bold transition">
-              Read Here
-            </button>
-          </div>
-        </article>
-      `;
-    }
-
-    /* ---------------------------------------------------------------------
-       7. VICTIMS TAB SWITCHER (Victim Dossiers vs Victim Articles (3))
-       --------------------------------------------------------------------- */
-    function setVictimsView(viewMode) {
-      currentVictimsView = viewMode;
-      const isDossiers = viewMode === 'dossiers';
-
-      const tabDossiers = document.getElementById('victims-tab-dossiers');
-      const tabArticles = document.getElementById('victims-tab-articles');
-      const dossiersList = document.getElementById('victim-dossiers-list');
-      const articlesPanel = document.getElementById('victim-articles-panel');
-
-      if (tabDossiers) {
-        tabDossiers.setAttribute('aria-selected', String(isDossiers));
-        tabDossiers.className = isDossiers
-          ? 'px-3 py-1.5 rounded font-mono text-[11px] font-extrabold uppercase border transition bg-crimson-600 text-white border-crimson-600'
-          : 'px-3 py-1.5 rounded font-mono text-[11px] font-extrabold uppercase border transition bg-white text-black border-black/30 hover:border-black';
-      }
-      if (tabArticles) {
-        tabArticles.setAttribute('aria-selected', String(!isDossiers));
-        tabArticles.className = !isDossiers
-          ? 'px-3 py-1.5 rounded font-mono text-[11px] font-extrabold uppercase border transition bg-crimson-600 text-white border-crimson-600'
-          : 'px-3 py-1.5 rounded font-mono text-[11px] font-extrabold uppercase border transition bg-white text-black border-black/30 hover:border-black';
-      }
-
-      if (dossiersList) dossiersList.classList.toggle('hidden', !isDossiers);
-      if (articlesPanel) articlesPanel.classList.toggle('hidden', isDossiers);
-
-      if (!isDossiers) {
-        renderVictimArticlesInline();
-      }
-    }
-
-    function selectVictimArticle(articleId) {
-      activeVictimArticleId = articleId;
-      renderVictimArticlesInline();
-    }
-
-    function openVictimArticleInTab(articleId) {
-      closeContentModal();
-      activeVictimArticleId = articleId;
-      setVictimsView('articles');
-      const panel = document.getElementById('victim-articles-panel');
-      if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    function renderVictimDossiers() {
-      const list = document.getElementById('victim-dossiers-list');
-      if (!list) return;
-      list.innerHTML = VICTIM_CASES.map(v => `
-        <article class="rounded border border-black/25 border-t-4 border-t-crimson-600 bg-white p-5 flex flex-col justify-between space-y-4">
-          <div class="space-y-2">
-            <div class="font-mono text-[10px] font-extrabold uppercase text-crimson-600">
-              ${v.scamType}
-            </div>
-            <h4 class="text-base sm:text-lg font-extrabold text-black leading-snug">
-              ${v.name}
-            </h4>
-            <div class="text-xs font-semibold text-black/70">${v.role}</div>
-            <p class="text-xs sm:text-[13px] text-black/85 leading-relaxed pt-1">
-              ${v.brief}
-            </p>
-          </div>
-
-          <div class="pt-2 space-y-2">
-            <button type="button" onclick="openVictimChronology('${v.id}')"
-              class="w-full py-2.5 px-4 rounded bg-crimson-600 hover:bg-crimson-700 text-white font-bold text-xs tracking-wide transition">
-              Read Chronology →
-            </button>
-            <button type="button" onclick="openVictimArticleInTab('${v.articleId}')"
-              class="w-full py-2 px-4 rounded border border-black bg-white hover:bg-black hover:text-white text-black font-mono text-[11px] font-bold transition">
-              Read Victim Article
-            </button>
-          </div>
-        </article>
-      `).join('');
-    }
-
-    function renderVictimArticlesInline() {
-      const switcher = document.getElementById('victim-articles-switcher');
-      const container = document.getElementById('victim-article-inline');
-      if (!switcher || !container) return;
-
-      switcher.innerHTML = VICTIM_ARTICLES.map((art, idx) => {
-        const active = art.id === activeVictimArticleId;
-        return `
-          <button type="button" onclick="selectVictimArticle('${art.id}')"
-            class="px-3.5 py-2 rounded font-mono text-[11px] font-extrabold uppercase border transition ${
-              active
-                ? 'bg-black text-white border-black'
-                : 'bg-white text-black border-black/30 hover:border-black'
-            }">
-            0${idx + 1}. ${art.tabLabel}
-          </button>
-        `;
-      }).join('');
-
-      const activeArt = VICTIM_ARTICLES.find(a => a.id === activeVictimArticleId) || VICTIM_ARTICLES[0];
-      const blocksHtml = activeArt.blocks.map(b => {
-        if (b.type === 'q') {
-          return `
-            <blockquote class="my-4 pl-4 py-1 bg-white border-l-4 border-crimson-600">
-              <p class="text-sm sm:text-base font-bold italic text-black leading-relaxed">${b.text}</p>
-            </blockquote>
-          `;
-        }
-        return `<p class="text-sm sm:text-[15px] text-black leading-relaxed">${b.text}</p>`;
-      }).join('');
-
-      container.innerHTML = `
-        <header class="space-y-2 pb-5 border-b-2 border-black flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-          <div class="space-y-1.5">
-            <div class="font-mono text-[11px] font-extrabold uppercase text-crimson-600">${activeArt.label}</div>
-            <h4 class="text-xl sm:text-2xl font-black text-black leading-snug">${activeArt.title}</h4>
-            <div class="text-xs sm:text-sm font-bold text-black/80">${activeArt.subtitle}</div>
-          </div>
-          <a href="?article=${activeArt.id}#article-${activeArt.id}" target="_blank" rel="noopener noreferrer"
-            onclick="return handleOpenArticle(event, '${activeArt.id}')"
-            class="shrink-0 inline-flex items-center justify-center px-4 py-2 rounded bg-crimson-600 hover:bg-crimson-700 text-white font-mono text-[11px] font-extrabold uppercase transition">
-            Open in New Tab ↗
-          </a>
-        </header>
-
-        <div class="space-y-4">
-          ${blocksHtml}
-        </div>
-      `;
-    }
-
-    /* ---------------------------------------------------------------------
-       8. VICTIM CHRONOLOGY POP-UP MODAL
-       --------------------------------------------------------------------- */
-    function openVictimChronology(victimId) {
-      const v = VICTIM_CASES.find(item => item.id === victimId);
-      if (!v) return;
-
-      openContentModal('VICTIM CHRONOLOGY', v.name, `
-        <div class="space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-black/20">
-            <span class="font-mono text-xs font-extrabold text-black">${v.role}</span>
-            <span class="font-mono text-xs font-extrabold text-crimson-600">${v.scamType}</span>
-          </div>
-
-          <blockquote class="bg-white border-l-2 border-black pl-4 py-1 text-xs sm:text-sm italic text-black">
-            ${v.quote}
-          </blockquote>
-
-          <div class="space-y-2.5">
-            ${v.chronology.map(item => `
-              <div class="rounded bg-white border border-black/20 border-l-4 border-l-crimson-600 p-3.5">
-                <div class="font-mono text-[11px] font-extrabold uppercase text-crimson-600 mb-1">${item.step}</div>
-                <p class="text-xs sm:text-sm text-black leading-relaxed">${item.detail}</p>
-              </div>
-            `).join('')}
-          </div>
-
-          <div class="rounded bg-black text-white p-3.5 font-mono text-xs font-bold">
-            OUTCOME // ${v.outcome}
-          </div>
-
-          <div class="pt-3 flex flex-wrap items-center justify-between gap-3 border-t border-black/20">
-            <button type="button" onclick="openVictimArticleInTab('${v.articleId}')"
-              class="inline-flex items-center justify-center px-4 py-2.5 rounded border border-black bg-white hover:bg-black hover:text-white text-black font-bold text-xs transition">
-              Read in Victims Tab
-            </button>
-            <a href="?article=${v.articleId}#article-${v.articleId}" target="_blank" rel="noopener noreferrer"
-              onclick="return handleOpenArticle(event, '${v.articleId}')"
-              class="inline-flex items-center justify-center px-4 py-2.5 rounded bg-crimson-600 hover:bg-crimson-700 text-white font-bold text-xs transition">
-              Open Full Victim Article (New Tab) →
-            </a>
-          </div>
-        </div>
-      `);
-    }
-
-    /* ---------------------------------------------------------------------
-       9. TRANSFER BUFFER GAME & 5-STEP DECISION QUIZ (Strictly from PDF 4)
-       --------------------------------------------------------------------- */
-    let simRaf = null;
-    let simRunning = false;
-    let simStartTs = 0;
-    let simMode = 'instant';
-
-    function setSimMode(mode) {
-      if (simRaf) cancelAnimationFrame(simRaf);
-      simRaf = null;
-      simRunning = false;
-      simMode = mode;
-
-      const isIBG = mode === 'ibg';
-      const ibgBtn = document.getElementById('sim-mode-ibg');
-      const instBtn = document.getElementById('sim-mode-instant');
-      const startBtn = document.getElementById('sim-start-btn');
-      const freezeBtn = document.getElementById('sim-freeze-btn');
-      const resultPanel = document.getElementById('sim-result-panel');
-      const hint = document.getElementById('sim-mode-hint');
-      const statusText = document.getElementById('sim-status-text');
-      const statusDot = document.getElementById('sim-status-dot');
-      const msDisplay = document.getElementById('sim-ms-display');
-      const progress = document.getElementById('sim-progress');
-
-      if (ibgBtn && instBtn) {
-        ibgBtn.setAttribute('aria-selected', String(isIBG));
-        instBtn.setAttribute('aria-selected', String(!isIBG));
-        ibgBtn.className = isIBG
-          ? 'px-3 py-1.5 rounded font-mono text-[11px] font-extrabold uppercase border transition bg-crimson-600 text-white border-crimson-600'
-          : 'px-3 py-1.5 rounded font-mono text-[11px] font-extrabold uppercase border transition bg-white text-black border-black/30 hover:border-black';
-        instBtn.className = !isIBG
-          ? 'px-3 py-1.5 rounded font-mono text-[11px] font-extrabold uppercase border transition bg-crimson-600 text-white border-crimson-600'
-          : 'px-3 py-1.5 rounded font-mono text-[11px] font-extrabold uppercase border transition bg-white text-black border-black/30 hover:border-black';
-      }
-
-      const n2t = document.getElementById('sim-node2-title');
-      const n2d = document.getElementById('sim-node2-desc');
-      const n3t = document.getElementById('sim-node3-title');
-      const n3d = document.getElementById('sim-node3-desc');
-      const n4t = document.getElementById('sim-node4-title');
-      const n4d = document.getElementById('sim-node4-desc');
-
-      if (isIBG) {
-        if (n2t) n2t.textContent = '12 PM / 4 PM batch';
-        if (n2d) n2d.textContent = 'Processed by batch window';
-        if (n3t) n3t.textContent = 'Opportunity to stop';
-        if (n3d) n3d.textContent = 'Bank can stop if detected halfway';
-        if (n4t) n4t.textContent = 'Batch released';
-        if (n4d) n4d.textContent = 'Sent after batch processing';
-        if (startBtn) startBtn.textContent = 'Start IBG Transfer (Batch) →';
-        if (freezeBtn) freezeBtn.textContent = 'STOP TRANSACTION NOW!';
-        if (hint) hint.textContent = 'IBG transfer: processed by batch at 12 PM and 4 PM.';
-        if (statusText) statusText.textContent = 'STANDBY // Ready to simulate an IBG batch transfer (12 PM and 4 PM).';
-      } else {
-        if (n2t) n2t.textContent = 'Money mule account';
-        if (n2d) n2d.textContent = 'Money lands instantly';
-        if (n3t) n3t.textContent = 'Multiple mule layers';
-        if (n3d) n3d.textContent = 'Moved out in seconds';
-        if (n4t) n4t.textContent = 'E-wallet, crypto or ATM';
-        if (n4d) n4d.textContent = 'Cross-bank trace up to 14 days';
-        if (startBtn) startBtn.textContent = 'Start Instant / QR Transfer →';
-        if (freezeBtn) freezeBtn.textContent = 'REPORT TO NSRC HOTLINE!';
-        if (hint) hint.textContent = 'Instant transfer / QR: moves out in seconds.';
-        if (statusText) statusText.textContent = 'STANDBY // Ready to simulate an instant transfer or QR transfer.';
-      }
-
-      if (startBtn) startBtn.classList.remove('hidden');
-      if (freezeBtn) {
-        freezeBtn.classList.add('hidden');
-        freezeBtn.disabled = true;
-      }
-      if (resultPanel) resultPanel.classList.add('hidden');
-      if (statusDot) statusDot.className = 'w-3 h-3 rounded-full bg-crimson-600 shrink-0';
-      if (msDisplay) msDisplay.textContent = '0.00 s';
-      if (progress) progress.style.width = '0%';
-      updateSimNodes(0);
-    }
-
-    function updateSimNodes(activeHop) {
-      document.querySelectorAll('.sim-node').forEach(el => {
-        const num = Number(el.getAttribute('data-node'));
-        const meta = el.querySelector('.sim-node-meta');
-        const title = el.querySelector('.sim-node-title');
-        const desc = el.querySelector('.sim-node-desc');
-        if (num <= activeHop) {
-          el.classList.remove('bg-white', 'border-black/30');
-          el.classList.add('bg-crimson-600', 'border-black');
-          if (meta) meta.className = 'sim-node-meta font-mono text-[10px] font-bold text-white/90';
-          if (title) title.className = 'sim-node-title font-extrabold text-sm text-white mt-1';
-          if (desc) desc.className = 'sim-node-desc text-xs text-white/90 mt-0.5';
-        } else {
-          el.classList.remove('bg-crimson-600', 'border-black');
-          el.classList.add('bg-white', 'border-black/30');
-          if (meta) meta.className = 'sim-node-meta font-mono text-[10px] font-bold text-black/70';
-          if (title) title.className = 'sim-node-title font-extrabold text-sm text-black mt-1';
-          if (desc) desc.className = 'sim-node-desc text-xs text-black/75 mt-0.5';
-        }
-      });
-    }
-
-    function startTransferSim() {
-      try {
-        if (simRaf) cancelAnimationFrame(simRaf);
-        simRunning = true;
-        simStartTs = performance.now();
-
-        const isIBG = simMode === 'ibg';
-        const totalMs = isIBG ? 5500 : 1200;
-
-        const startBtn = document.getElementById('sim-start-btn');
-        const freezeBtn = document.getElementById('sim-freeze-btn');
-        const resultPanel = document.getElementById('sim-result-panel');
-        const statusDot = document.getElementById('sim-status-dot');
-
-        startBtn.classList.add('hidden');
-        freezeBtn.classList.remove('hidden');
-        freezeBtn.disabled = false;
-        resultPanel.classList.add('hidden');
-        statusDot.className = 'w-3 h-3 rounded-full bg-crimson-600 animate-ping shrink-0';
-
-        function step(now) {
-          if (!simRunning) return;
-          const elapsed = Math.min(totalMs, now - simStartTs);
-          const pct = Math.min(100, (elapsed / totalMs) * 100);
-          const secLabel = `${(elapsed / 1000).toFixed(2)} s`;
-
-          let hop = 1;
-          let statusLabel = '';
-          if (isIBG) {
-            if (elapsed >= totalMs) { hop = 4; statusLabel = 'PROCESSED // IBG batch at 12 PM / 4 PM completed.'; }
-            else if (elapsed >= 3400) { hop = 3; statusLabel = 'BATCH WINDOW // Bank still has an opportunity to stop if detected halfway.'; }
-            else if (elapsed >= 1200) { hop = 2; statusLabel = 'WAITING // Transfer held for 12 PM / 4 PM batch processing.'; }
-            else { hop = 1; statusLabel = 'SUBMITTED // Entered Interbank GIRO (IBG) queue.'; }
-          } else {
-            if (elapsed >= 1000) { hop = 4; statusLabel = 'MOVED OUT // Into e-wallet, cryptocurrency, or cross-bank ATM.'; }
-            else if (elapsed >= 620) { hop = 3; statusLabel = 'LAYERING // Moving through layers of mule accounts in seconds.'; }
-            else if (elapsed >= 260) { hop = 2; statusLabel = 'INSTANT // Money landed in the money mule account immediately.'; }
-            else { hop = 1; statusLabel = 'APPROVED // User tapped confirm on instant transfer or QR.'; }
-          }
-
-          document.getElementById('sim-ms-display').textContent = secLabel;
-          document.getElementById('sim-progress').style.width = `${pct}%`;
-          document.getElementById('sim-status-text').textContent = statusLabel;
-          updateSimNodes(hop);
-
-          if (elapsed >= totalMs) {
-            concludeTransferSim(elapsed, true);
-            return;
-          }
-          simRaf = requestAnimationFrame(step);
-        }
-        simRaf = requestAnimationFrame(step);
-      } catch (e) {}
-    }
-
-    function triggerKillSwitch() {
-      if (!simRunning) return;
-      const totalMs = simMode === 'ibg' ? 5500 : 1200;
-      const elapsed = Math.min(totalMs, performance.now() - simStartTs);
-      concludeTransferSim(elapsed, false);
-    }
-
-    function concludeTransferSim(elapsed, timedOut) {
-      if (simRaf) cancelAnimationFrame(simRaf);
-      simRaf = null;
-      simRunning = false;
-
-      const isIBG = simMode === 'ibg';
-      const secLabel = `${(elapsed / 1000).toFixed(2)} s`;
-      const startBtn = document.getElementById('sim-start-btn');
-      const freezeBtn = document.getElementById('sim-freeze-btn');
-      const resultPanel = document.getElementById('sim-result-panel');
-      const resultTitle = document.getElementById('sim-result-title');
-      const resultDesc = document.getElementById('sim-result-desc');
-      const statusDot = document.getElementById('sim-status-dot');
-
-      freezeBtn.classList.add('hidden');
-      freezeBtn.disabled = true;
-      startBtn.classList.remove('hidden');
-      startBtn.textContent = isIBG ? 'Run IBG Simulation Again' : 'Run Instant / QR Again';
-
-      resultPanel.classList.remove('hidden', 'bg-crimson-600', 'bg-black', 'text-white', 'border-black');
-
-      if (isIBG && !timedOut) {
-        statusDot.className = 'w-3 h-3 rounded-full bg-black shrink-0';
-        resultPanel.classList.add('bg-black', 'text-white', 'border-black');
-        resultTitle.textContent = `STOPPED DURING IBG BATCH WINDOW (${secLabel})`;
-        resultDesc.textContent = 'Because an IBG transfer is processed by batch (12 PM and 4 PM), the bank has an opportunity to stop the transaction if the scam is detected halfway.';
-      } else if (isIBG && timedOut) {
-        statusDot.className = 'w-3 h-3 rounded-full bg-crimson-600 shrink-0';
-        resultPanel.classList.add('bg-crimson-600', 'text-white', 'border-black');
-        resultTitle.textContent = `BATCH WINDOW PASSED (${secLabel})`;
-        resultDesc.textContent = 'Even with a batch window, once the batch is processed and approved money leaves, you must report immediately to the NSRC hotline. Obtaining bank records can take an estimated one to two months, and police cannot return the money directly without a complete investigation paper and a formal court order.';
-      } else if (!timedOut && elapsed < 620) {
-        statusDot.className = 'w-3 h-3 rounded-full bg-black shrink-0';
-        resultPanel.classList.add('bg-black', 'text-white', 'border-black');
-        resultTitle.textContent = `REPORTED IMMEDIATELY AT ${secLabel}`;
-        resultDesc.textContent = 'Reporting immediately to the NSRC hotline gives authorities a chance to freeze the money before it is layered out. Remember that modern instant transfers and QR transfers have no 12 PM and 4 PM IBG buffer, so detecting and stopping the scam before tapping confirm is far more effective.';
-      } else {
-        statusDot.className = 'w-3 h-3 rounded-full bg-crimson-600 shrink-0';
-        resultPanel.classList.add('bg-crimson-600', 'text-white', 'border-black');
-        resultTitle.textContent = `MONEY ALREADY LAYERED OUT (${secLabel})`;
-        resultDesc.textContent = 'Once approved, instant transfers and QR transfers land in the recipient account immediately and move through layers of mule accounts within seconds. Tracing can take up to 14 days for cross-bank withdrawal, bank records take an estimated one to two months, and returning money requires a complete investigation paper and a formal court order. Prevention before transferring is the best solution so far.';
-      }
-    }
 
     const OVERCOME_QUIZ = [
       {
@@ -1734,43 +1261,908 @@
       }
     ];
 
-    let quizAnswers = {};
+    /* ---------------------------------------------------------------------
+       5. APPLICATION STATE
+       --------------------------------------------------------------------- */
+    const state = {
+      activeVictimArticleId: VICTIM_ARTICLES[0].id,
+      victimsView: 'dossiers',
+      useAltInvestigativeEmbed: false,
+      chartMetric: 'losses',
+      chartYear: 2025,
+      simMode: 'instant',
+      simRunning: false,
+      simStartTs: 0,
+      simRaf: null,
+      quizAnswers: {},
+      roamingEnabled: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+      roamingRafId: null,
+      roamingBills: [],
+      lastFocusBeforeModal: null
+    };
 
+    /* ---------------------------------------------------------------------
+       6. DATA EXPLORER CHART (Inline Responsive Bars, Zero External Libs)
+       --------------------------------------------------------------------- */
+    function setChartMetric(metric) {
+      state.chartMetric = metric;
+      renderCrimeChart();
+    }
+
+    function setChartYear(year) {
+      state.chartYear = year;
+      renderCrimeChart();
+    }
+
+    function renderCrimeChart() {
+      const container = document.getElementById('crime-chart-bars');
+      const labelEl = document.getElementById('chart-summary-label');
+      const totalEl = document.getElementById('chart-summary-total');
+      const btnLosses = document.getElementById('chart-metric-losses');
+      const btnCases = document.getElementById('chart-metric-cases');
+      if (!container) return;
+
+      const isLosses = state.chartMetric === 'losses';
+      const yr = state.chartYear;
+
+      if (btnLosses) {
+        btnLosses.className = isLosses
+          ? 'px-3 py-1.5 font-mono text-[11px] font-extrabold uppercase transition bg-crimson-600 text-white'
+          : 'px-3 py-1.5 font-mono text-[11px] font-extrabold uppercase transition bg-white text-black hover:bg-black/5';
+      }
+      if (btnCases) {
+        btnCases.className = !isLosses
+          ? 'px-3 py-1.5 font-mono text-[11px] font-extrabold uppercase transition bg-crimson-600 text-white'
+          : 'px-3 py-1.5 font-mono text-[11px] font-extrabold uppercase transition bg-white text-black hover:bg-black/5';
+      }
+
+      document.querySelectorAll('[data-chart-year]').forEach(btn => {
+        const y = Number(btn.getAttribute('data-chart-year'));
+        btn.className = y === yr
+          ? 'px-2.5 py-1.5 font-mono text-[11px] font-extrabold transition bg-black text-white'
+          : 'px-2.5 py-1.5 font-mono text-[11px] font-extrabold transition bg-white text-black hover:bg-black/5';
+      });
+
+      const sorted = [...CRIME_CHART_DATA].sort((a, b) =>
+        isLosses ? (b.losses[yr] - a.losses[yr]) : (b.cases[yr] - a.cases[yr])
+      );
+      const maxVal = Math.max(...sorted.map(item => isLosses ? item.losses[yr] : item.cases[yr]), 1);
+      const sumVal = sorted.reduce((acc, item) => acc + (isLosses ? item.losses[yr] : item.cases[yr]), 0);
+
+      if (labelEl) {
+        labelEl.textContent = isLosses
+          ? `Total Reported Losses (${yr})`
+          : `Total Reported Cases (${yr})`;
+      }
+      if (totalEl) {
+        totalEl.textContent = isLosses
+          ? `RM${(sumVal / 1000).toFixed(2)}B`
+          : sumVal.toLocaleString();
+      }
+
+      container.innerHTML = sorted.map((row, idx) => {
+        const val = isLosses ? row.losses[yr] : row.cases[yr];
+        const pct = Math.max(3, Math.round((val / maxVal) * 100));
+        const formatted = isLosses ? row.lossLabels[yr] : `${val.toLocaleString()} cases`;
+        const isTop = idx === 0;
+        return `
+          <div class="space-y-1">
+            <div class="flex items-baseline justify-between gap-2 text-xs sm:text-[13px]">
+              <span class="font-bold text-black">${escapeHtml(row.name)}</span>
+              <span class="font-mono font-extrabold ${isTop ? 'text-crimson-600' : 'text-black'} tabular-nums shrink-0">${escapeHtml(formatted)}</span>
+            </div>
+            <div class="w-full h-3 rounded-sm bg-black/10 overflow-hidden">
+              <div class="chart-bar-fill h-full ${isTop ? 'bg-crimson-600' : 'bg-black'}" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* ---------------------------------------------------------------------
+       7. MODAL & HYBRID FULL-PAGE / NEW-TAB ARTICLE READER
+       --------------------------------------------------------------------- */
+    function getArticleById(articleId) {
+      if (articleId === MAIN_ARTICLE.id) return { kind: 'main', data: MAIN_ARTICLE };
+      const vic = VICTIM_ARTICLES.find(a => a.id === articleId);
+      if (vic) return { kind: 'victim', data: vic };
+      return { kind: 'main', data: MAIN_ARTICLE };
+    }
+
+    function openContentModal(tag, title, bodyHtml) {
+      const modal = document.getElementById('content-modal');
+      const tagEl = document.getElementById('modal-tag');
+      const titleEl = document.getElementById('modal-title');
+      const bodyEl = document.getElementById('modal-body');
+      const closeBtn = document.getElementById('modal-close-btn');
+      if (!modal || !bodyEl) return;
+
+      state.lastFocusBeforeModal = document.activeElement;
+      if (tagEl) tagEl.textContent = tag;
+      if (titleEl) titleEl.textContent = title;
+      bodyEl.innerHTML = bodyHtml;
+      modal.classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+      if (closeBtn) closeBtn.focus();
+    }
+
+    function closeContentModal() {
+      const modal = document.getElementById('content-modal');
+      if (!modal || modal.classList.contains('hidden')) return;
+      modal.classList.add('hidden');
+
+      const reader = document.getElementById('article-reader-view');
+      if (!reader || reader.classList.contains('hidden')) {
+        document.body.classList.remove('overflow-hidden');
+      }
+      if (state.lastFocusBeforeModal && typeof state.lastFocusBeforeModal.focus === 'function') {
+        state.lastFocusBeforeModal.focus();
+        state.lastFocusBeforeModal = null;
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      const target = e.target;
+      if (target && target.getAttribute && target.getAttribute('data-modal-backdrop') === 'true') {
+        closeContentModal();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const modal = document.getElementById('content-modal');
+        if (modal && !modal.classList.contains('hidden')) {
+          closeContentModal();
+          return;
+        }
+        const reader = document.getElementById('article-reader-view');
+        if (reader && !reader.classList.contains('hidden')) {
+          closeFullPageReader();
+          return;
+        }
+        toggleMobileMenu(false);
+      }
+    });
+
+    function switchFeaturedServer() {
+      const iframe = document.getElementById('featured-yt-iframe');
+      if (!iframe) return;
+      state.useAltEmbed = !state.useAltEmbed;
+      iframe.src = state.useAltEmbed
+        ? 'https://www.youtube.com/embed/ds4suymQrZE?rel=0&playsinline=1'
+        : 'https://www.youtube-nocookie.com/embed/ds4suymQrZE?rel=0&modestbranding=1&playsinline=1';
+      showToast(state.useAltEmbed ? 'Switched Video 01 to standard embed' : 'Switched Video 01 to privacy embed');
+    }
+
+    function switchInvestigativeServer() {
+      const iframe = document.getElementById('investigative-yt-iframe');
+      if (!iframe) return;
+      state.useAltInvestigativeEmbed = !state.useAltInvestigativeEmbed;
+      iframe.src = state.useAltInvestigativeEmbed
+        ? 'https://www.youtube-nocookie.com/embed/Zo1WZnVVP8I?si=Wu8WhmE0nveeDLMY&rel=0&modestbranding=1&playsinline=1'
+        : 'https://www.youtube.com/embed/Zo1WZnVVP8I?si=Wu8WhmE0nveeDLMY';
+      showToast(state.useAltInvestigativeEmbed ? 'Switched video to privacy embed' : 'Switched video to standard embed');
+    }
+
+    function handleOpenArticle(event, articleId) {
+      closeContentModal();
+      const isTopWindow = (window.self === window.top);
+      const isHttp = (window.location.protocol === 'http:' || window.location.protocol === 'https:');
+
+      if (isTopWindow && isHttp) {
+        return true;
+      }
+
+      if (event) event.preventDefault();
+
+      try {
+        const standaloneHtml = buildStandaloneArticleHTML(articleId);
+        const blob = new Blob([standaloneHtml], { type: 'text/html' });
+        const blobUrl = URL.createObjectURL(blob);
+        const win = window.open(blobUrl, '_blank', 'noopener,noreferrer');
+        if (win) return false;
+      } catch (err) {}
+
+      openFullPageReader(articleId, false);
+      return false;
+    }
+
+    function renderMainArticleBodyHtml(art) {
+      const renderQuotes = (quotes) => (quotes || []).map(q => `
+        <blockquote class="my-6 pl-5 py-1 bg-white border-l-4 border-black">
+          <p class="text-base sm:text-lg font-bold italic text-black leading-relaxed">${escapeHtml(q.text)}</p>
+          <footer class="mt-2 font-mono text-[11px] font-extrabold uppercase text-crimson-600">${escapeHtml(q.attribution)}</footer>
+        </blockquote>
+      `).join('');
+
+      const categoriesHtml = (art.crimeCategories || []).length ? `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-6">
+          ${art.crimeCategories.map(c => `
+            <div class="rounded bg-white border border-black border-t-4 border-t-crimson-600 p-4 space-y-1.5">
+              <div class="font-black text-sm sm:text-base text-black">${escapeHtml(c.name)}</div>
+              <p class="text-xs sm:text-[13px] text-black leading-relaxed">${escapeHtml(c.detail)}</p>
+            </div>
+          `).join('')}
+        </div>
+      ` : '';
+
+      return art.sections.map(sec => `
+        <section class="space-y-4 pt-4">
+          <h2 class="text-xl sm:text-2xl font-black text-black border-l-4 border-crimson-600 pl-3.5 leading-snug">
+            ${escapeHtml(sec.heading)}
+          </h2>
+          ${(sec.paragraphs || []).map(p => `<p class="text-sm sm:text-base text-black leading-relaxed">${escapeHtml(p)}</p>`).join('')}
+          ${sec.showCategories ? categoriesHtml : ''}
+          ${renderQuotes(sec.quotes)}
+          ${(sec.afterQuoteParagraphs || []).map(p => `<p class="text-sm sm:text-base text-black leading-relaxed">${escapeHtml(p)}</p>`).join('')}
+          ${renderQuotes(sec.secondQuotes)}
+          ${(sec.closingParagraphs || []).map(p => `<p class="text-sm sm:text-base text-black leading-relaxed">${escapeHtml(p)}</p>`).join('')}
+          ${(sec.numberedItems || []).length ? `
+            <div class="space-y-4 pt-2">
+              ${sec.numberedItems.map(item => `
+                <div class="rounded bg-white border border-black/25 border-l-4 border-l-crimson-600 p-4 space-y-1.5">
+                  <h3 class="text-base sm:text-lg font-black text-black">${escapeHtml(item.title)}</h3>
+                  <p class="text-sm sm:text-[15px] text-black leading-relaxed">${escapeHtml(item.body)}</p>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </section>
+      `).join('');
+    }
+
+    function openFullPageReader(articleId, fromNewTabHash = false) {
+      const resolved = getArticleById(articleId);
+      const reader = document.getElementById('article-reader-view');
+      const mainWrapper = document.getElementById('main-site-wrapper');
+      const moneyLayer = document.getElementById('roaming-money-layer');
+      const contentEl = document.getElementById('reader-article-content');
+      const closeTabBtn = document.getElementById('reader-close-tab-btn');
+      if (!reader || !contentEl) return;
+
+      if (closeTabBtn) closeTabBtn.classList.toggle('hidden', !fromNewTabHash);
+      if (mainWrapper) mainWrapper.classList.add('hidden');
+      if (moneyLayer) moneyLayer.classList.add('hidden');
+      pauseRoamingLoop();
+
+      if (resolved.kind === 'main') {
+        const art = resolved.data;
+        contentEl.innerHTML = `
+          <header class="space-y-3 pb-6 border-b-2 border-black">
+            <div class="font-mono text-xs font-extrabold uppercase text-crimson-600">${escapeHtml(art.label)}</div>
+            <h1 class="text-2xl sm:text-4xl font-black text-black leading-tight">${escapeHtml(art.title)}</h1>
+            <p class="text-base sm:text-xl font-bold text-black/85 leading-snug">${escapeHtml(art.subtitle)}</p>
+          </header>
+          <div class="space-y-4">
+            ${art.openingParagraphs.map(p => `<p class="text-sm sm:text-base text-black leading-relaxed">${escapeHtml(p)}</p>`).join('')}
+          </div>
+          <div class="space-y-6">${renderMainArticleBodyHtml(art)}</div>
+          <div class="pt-8 mt-8 border-t border-black/20 flex flex-wrap items-center justify-between gap-3">
+            <button type="button" onclick="closeFullPageReader()"
+              class="px-5 py-2.5 rounded bg-black text-white hover:bg-black/90 font-mono text-xs font-extrabold uppercase transition">
+              ← Return to Main Page
+            </button>
+            <span class="font-mono text-xs font-bold text-black/70">JEJAK WANG LESAP</span>
+          </div>
+        `;
+      } else {
+        const vic = resolved.data;
+        const blocksHtml = vic.blocks.map(b => b.type === 'q'
+          ? `<blockquote class="my-5 pl-5 py-1 bg-white border-l-4 border-crimson-600"><p class="text-base sm:text-lg font-bold italic text-black leading-relaxed">${escapeHtml(b.text)}</p></blockquote>`
+          : `<p class="text-sm sm:text-base text-black leading-relaxed">${escapeHtml(b.text)}</p>`
+        ).join('');
+
+        contentEl.innerHTML = `
+          <header class="space-y-3 pb-6 border-b-2 border-black">
+            <div class="font-mono text-xs font-extrabold uppercase text-crimson-600">${escapeHtml(vic.label)}</div>
+            <h1 class="text-2xl sm:text-4xl font-black text-black leading-tight">${escapeHtml(vic.title)}</h1>
+            <p class="text-sm sm:text-base font-bold text-black/80">${escapeHtml(vic.subtitle)}</p>
+          </header>
+          <div class="space-y-4">${blocksHtml}</div>
+          <div class="pt-8 mt-8 border-t border-black/20 flex flex-wrap items-center justify-between gap-3">
+            <button type="button" onclick="closeFullPageReader()"
+              class="px-5 py-2.5 rounded bg-black text-white hover:bg-black/90 font-mono text-xs font-extrabold uppercase transition">
+              ← Return to Main Page
+            </button>
+            <a href="?article=${encodeURIComponent(MAIN_ARTICLE.id)}#article-${encodeURIComponent(MAIN_ARTICLE.id)}"
+              onclick="return handleOpenArticle(event, '${MAIN_ARTICLE.id}')"
+              class="px-5 py-2.5 rounded bg-crimson-600 hover:bg-crimson-700 text-white font-mono text-xs font-extrabold uppercase transition">
+              Read Main Article →
+            </a>
+          </div>
+        `;
+      }
+
+      reader.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      updateScrollProgress();
+    }
+
+    function closeFullPageReader() {
+      const reader = document.getElementById('article-reader-view');
+      const mainWrapper = document.getElementById('main-site-wrapper');
+      const moneyLayer = document.getElementById('roaming-money-layer');
+      if (!reader || reader.classList.contains('hidden')) return;
+
+      reader.classList.add('hidden');
+      if (mainWrapper) mainWrapper.classList.remove('hidden');
+      document.body.classList.remove('overflow-hidden');
+      if (moneyLayer) moneyLayer.classList.toggle('hidden', !state.roamingEnabled);
+      if (state.roamingEnabled) startRoamingLoop();
+      safeReplaceUrlPath();
+      updateScrollProgress();
+    }
+
+    function closeArticleTabOrReturn() {
+      try { window.close(); } catch (err) {}
+      closeFullPageReader();
+    }
+
+    function buildStandaloneArticleHTML(articleId) {
+      const resolved = getArticleById(articleId);
+      let titleText = '';
+      let metaText = '';
+      let subtitleText = '';
+      let bodyContentHtml = '';
+
+      if (resolved.kind === 'main') {
+        const art = resolved.data;
+        titleText = art.title;
+        metaText = art.label;
+        subtitleText = art.subtitle;
+
+        const renderQuotes = (quotes) => (quotes || []).map(q => `
+          <blockquote class="pullquote">
+            <p>${escapeHtml(q.text)}</p>
+            <cite>${escapeHtml(q.attribution)}</cite>
+          </blockquote>
+        `).join('');
+
+        const categoriesHtml = (art.crimeCategories || []).length ? `
+          <div class="cat-grid">
+            ${art.crimeCategories.map(c => `
+              <div class="cat-card">
+                <div class="cat-title">${escapeHtml(c.name)}</div>
+                <p class="cat-detail">${escapeHtml(c.detail)}</p>
+              </div>
+            `).join('')}
+          </div>
+        ` : '';
+
+        bodyContentHtml = `
+          <section class="article-section">
+            ${art.openingParagraphs.map(p => `<p>${escapeHtml(p)}</p>`).join('')}
+          </section>
+          ${art.sections.map(sec => `
+            <section class="article-section">
+              <h2>${escapeHtml(sec.heading)}</h2>
+              ${(sec.paragraphs || []).map(p => `<p>${escapeHtml(p)}</p>`).join('')}
+              ${sec.showCategories ? categoriesHtml : ''}
+              ${renderQuotes(sec.quotes)}
+              ${(sec.afterQuoteParagraphs || []).map(p => `<p>${escapeHtml(p)}</p>`).join('')}
+              ${renderQuotes(sec.secondQuotes)}
+              ${(sec.closingParagraphs || []).map(p => `<p>${escapeHtml(p)}</p>`).join('')}
+              ${(sec.numberedItems || []).map(item => `
+                <div class="step-card">
+                  <div class="step-title">${escapeHtml(item.title)}</div>
+                  <p>${escapeHtml(item.body)}</p>
+                </div>
+              `).join('')}
+            </section>
+          `).join('')}
+        `;
+      } else {
+        const vic = resolved.data;
+        titleText = vic.title;
+        metaText = vic.label;
+        subtitleText = vic.subtitle;
+        bodyContentHtml = vic.blocks.map(b => b.type === 'q'
+          ? `<blockquote class="pullquote pullquote-red"><p>${escapeHtml(b.text)}</p></blockquote>`
+          : `<p>${escapeHtml(b.text)}</p>`
+        ).join('');
+      }
+
+      return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(titleText)} | JEJAK WANG LESAP</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { margin: 0; background: #FFFFFF; color: #000000; font-family: 'Inter', sans-serif; line-height: 1.75; }
+    .topbar { background: #000000; color: #FFFFFF; padding: 16px 24px; border-bottom: 2px solid #C82323; position: sticky; top: 0; z-index: 20; }
+    .topbar-inner { max-width: 800px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+    .brand { font-weight: 900; text-transform: uppercase; font-size: 15px; }
+    .close-btn { background: #C82323; color: #FFFFFF; border: none; padding: 8px 14px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 800; cursor: pointer; }
+    main { max-width: 800px; margin: 0 auto; padding: 44px 24px 80px; }
+    .meta { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 800; color: #C82323; text-transform: uppercase; margin-bottom: 12px; }
+    h1 { font-size: clamp(26px, 5vw, 40px); font-weight: 900; line-height: 1.12; color: #000000; margin: 0 0 12px; }
+    .sub { font-size: 18px; font-weight: 700; color: #000000; line-height: 1.4; margin-bottom: 30px; padding-bottom: 18px; border-bottom: 2px solid #000000; }
+    .article-section { margin-bottom: 34px; }
+    h2 { font-size: clamp(20px, 3.2vw, 25px); font-weight: 900; color: #000000; margin: 30px 0 14px; line-height: 1.25; border-left: 4px solid #C82323; padding-left: 12px; }
+    p { font-size: 16px; color: #000000; margin: 0 0 16px; }
+    .pullquote { margin: 24px 0; padding: 6px 0 6px 18px; background: #FFFFFF; border-left: 4px solid #000000; }
+    .pullquote-red { border-left-color: #C82323; }
+    .pullquote p { font-size: 16.5px; font-weight: 700; font-style: italic; color: #000000; margin: 0 0 8px; }
+    .pullquote cite { display: block; font-style: normal; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 800; color: #C82323; text-transform: uppercase; }
+    .cat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 22px 0 28px; }
+    .cat-card { background: #FFFFFF; border: 1px solid #000000; border-top: 4px solid #C82323; padding: 14px 16px; }
+    .cat-title { font-weight: 900; font-size: 15px; color: #000000; margin-bottom: 8px; }
+    .cat-detail { font-size: 13.5px; color: #000000; margin: 0; line-height: 1.6; }
+    .step-card { background: #FFFFFF; border: 1px solid #000000; border-left: 4px solid #C82323; padding: 14px 18px; margin-bottom: 14px; }
+    .step-title { font-weight: 900; font-size: 15.5px; color: #000000; margin-bottom: 6px; }
+    .step-card p { font-size: 14.5px; margin: 0; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">JEJAK WANG LESAP</div>
+      <button class="close-btn" onclick="window.close()">CLOSE TAB ✕</button>
+    </div>
+  </div>
+  <main>
+    <div class="meta">${escapeHtml(metaText)}</div>
+    <h1>${escapeHtml(titleText)}</h1>
+    <div class="sub">${escapeHtml(subtitleText)}</div>
+    ${bodyContentHtml}
+  </main>
+</body>
+</html>`;
+    }
+
+    function checkArticleHashRoute() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const queryArt = params.get('article');
+        const h = window.location.hash || '';
+        if (queryArt) {
+          openFullPageReader(queryArt, true);
+        } else if (h.startsWith('#article-')) {
+          openFullPageReader(h.replace('#article-', ''), true);
+        }
+      } catch (err) {}
+    }
+
+    /* ---------------------------------------------------------------------
+       8. RENDER MAIN ARTICLE CARD & VICTIM SECTIONS
+       --------------------------------------------------------------------- */
+    function renderMainArticleCard() {
+      const list = document.getElementById('articles-list');
+      if (!list) return;
+      list.innerHTML = `
+        <article class="rounded-lg border-2 border-black border-t-4 border-t-crimson-600 bg-white p-5 sm:p-6 space-y-3 shadow-sm">
+          <div class="font-mono text-[11px] font-extrabold uppercase text-crimson-600">
+            ${escapeHtml(MAIN_ARTICLE.label)}
+          </div>
+          <h3 class="text-xl sm:text-2xl font-black text-black leading-snug">
+            <a href="?article=${encodeURIComponent(MAIN_ARTICLE.id)}#article-${encodeURIComponent(MAIN_ARTICLE.id)}"
+              target="_blank" rel="noopener noreferrer"
+              onclick="return handleOpenArticle(event, '${MAIN_ARTICLE.id}')"
+              class="hover:text-crimson-600 transition">
+              ${escapeHtml(MAIN_ARTICLE.title)}
+            </a>
+          </h3>
+          <p class="text-sm sm:text-[15px] font-bold text-black/85">
+            ${escapeHtml(MAIN_ARTICLE.subtitle)}
+          </p>
+          <p class="text-xs sm:text-[13.5px] text-black/85 leading-relaxed">
+            ${escapeHtml(MAIN_ARTICLE.excerpt)}
+          </p>
+          <div class="pt-2 flex flex-wrap items-center gap-3">
+            <a href="?article=${encodeURIComponent(MAIN_ARTICLE.id)}#article-${encodeURIComponent(MAIN_ARTICLE.id)}"
+              target="_blank" rel="noopener noreferrer"
+              onclick="return handleOpenArticle(event, '${MAIN_ARTICLE.id}')"
+              class="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-crimson-600 hover:bg-crimson-700 text-white font-bold text-xs tracking-wide transition">
+              Read Full Article (New Tab) →
+            </a>
+            <button type="button" onclick="openFullPageReader('${MAIN_ARTICLE.id}', false)"
+              class="inline-flex items-center justify-center px-4 py-2.5 rounded-lg border border-black bg-white hover:bg-black hover:text-white text-black font-mono text-xs font-bold transition">
+              Read Here
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function setVictimsView(viewMode) {
+      state.victimsView = viewMode;
+      const isDossiers = viewMode === 'dossiers';
+
+      const tabDossiers = document.getElementById('victims-tab-dossiers');
+      const tabArticles = document.getElementById('victims-tab-articles');
+      const dossiersList = document.getElementById('victim-dossiers-list');
+      const articlesPanel = document.getElementById('victim-articles-panel');
+
+      if (tabDossiers) {
+        tabDossiers.setAttribute('aria-selected', String(isDossiers));
+        tabDossiers.className = isDossiers
+          ? 'px-3 py-1.5 rounded font-mono text-[11px] font-extrabold uppercase border transition bg-crimson-600 text-white border-crimson-600'
+          : 'px-3 py-1.5 rounded font-mono text-[11px] font-extrabold uppercase border transition bg-white text-black border-black/30 hover:border-black';
+      }
+      if (tabArticles) {
+        tabArticles.setAttribute('aria-selected', String(!isDossiers));
+        tabArticles.className = !isDossiers
+          ? 'px-3 py-1.5 rounded font-mono text-[11px] font-extrabold uppercase border transition bg-crimson-600 text-white border-crimson-600'
+          : 'px-3 py-1.5 rounded font-mono text-[11px] font-extrabold uppercase border transition bg-white text-black border-black/30 hover:border-black';
+      }
+
+      if (dossiersList) dossiersList.classList.toggle('hidden', !isDossiers);
+      if (articlesPanel) articlesPanel.classList.toggle('hidden', isDossiers);
+      if (!isDossiers) renderVictimArticlesInline();
+    }
+
+    function selectVictimArticle(articleId) {
+      state.activeVictimArticleId = articleId;
+      renderVictimArticlesInline();
+    }
+
+    function openVictimArticleInTab(articleId) {
+      closeContentModal();
+      state.activeVictimArticleId = articleId;
+      setVictimsView('articles');
+      const panel = document.getElementById('victim-articles-panel');
+      if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function renderVictimDossiers() {
+      const list = document.getElementById('victim-dossiers-list');
+      if (!list) return;
+      list.innerHTML = VICTIM_CASES.map(v => `
+        <article class="rounded-lg border border-black/25 border-t-4 border-t-crimson-600 bg-white p-5 flex flex-col justify-between space-y-4 shadow-sm hover:border-black transition">
+          <div class="space-y-2">
+            <div class="font-mono text-[10px] font-extrabold uppercase text-crimson-600">
+              ${escapeHtml(v.scamType)}
+            </div>
+            <h4 class="text-base sm:text-lg font-extrabold text-black leading-snug">
+              ${escapeHtml(v.name)}
+            </h4>
+            <div class="text-xs font-semibold text-black/70">${escapeHtml(v.role)}</div>
+            <p class="text-xs sm:text-[13px] text-black/85 leading-relaxed pt-1">
+              ${escapeHtml(v.brief)}
+            </p>
+          </div>
+          <div class="pt-2 space-y-2">
+            <button type="button" onclick="openVictimChronology('${v.id}')"
+              class="w-full py-2.5 px-4 rounded-lg bg-crimson-600 hover:bg-crimson-700 text-white font-bold text-xs tracking-wide transition">
+              Read Chronology →
+            </button>
+            <button type="button" onclick="openVictimArticleInTab('${v.articleId}')"
+              class="w-full py-2 px-4 rounded-lg border border-black bg-white hover:bg-black hover:text-white text-black font-mono text-[11px] font-bold transition">
+              Read Victim Article
+            </button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderVictimArticlesInline() {
+      const switcher = document.getElementById('victim-articles-switcher');
+      const container = document.getElementById('victim-article-inline');
+      if (!switcher || !container) return;
+
+      switcher.innerHTML = VICTIM_ARTICLES.map((art, idx) => {
+        const active = art.id === state.activeVictimArticleId;
+        return `
+          <button type="button" onclick="selectVictimArticle('${art.id}')"
+            class="px-3.5 py-2 rounded font-mono text-[11px] font-extrabold uppercase border transition ${
+              active ? 'bg-black text-white border-black' : 'bg-white text-black border-black/30 hover:border-black'
+            }">
+            0${idx + 1}. ${escapeHtml(art.tabLabel)}
+          </button>
+        `;
+      }).join('');
+
+      const activeArt = VICTIM_ARTICLES.find(a => a.id === state.activeVictimArticleId) || VICTIM_ARTICLES[0];
+      const blocksHtml = activeArt.blocks.map(b => b.type === 'q'
+        ? `<blockquote class="my-4 pl-4 py-1 bg-white border-l-4 border-crimson-600"><p class="text-sm sm:text-base font-bold italic text-black leading-relaxed">${escapeHtml(b.text)}</p></blockquote>`
+        : `<p class="text-sm sm:text-[15px] text-black leading-relaxed">${escapeHtml(b.text)}</p>`
+      ).join('');
+
+      container.innerHTML = `
+        <header class="space-y-2 pb-5 border-b-2 border-black flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="font-mono text-[11px] font-extrabold uppercase text-crimson-600">${escapeHtml(activeArt.label)}</div>
+            <h4 class="text-xl sm:text-2xl font-black text-black leading-snug">${escapeHtml(activeArt.title)}</h4>
+            <div class="text-xs sm:text-sm font-bold text-black/80">${escapeHtml(activeArt.subtitle)}</div>
+          </div>
+          <a href="?article=${encodeURIComponent(activeArt.id)}#article-${encodeURIComponent(activeArt.id)}"
+            target="_blank" rel="noopener noreferrer"
+            onclick="return handleOpenArticle(event, '${activeArt.id}')"
+            class="shrink-0 inline-flex items-center justify-center px-4 py-2 rounded-lg bg-crimson-600 hover:bg-crimson-700 text-white font-mono text-[11px] font-extrabold uppercase transition">
+            Open in New Tab ↗
+          </a>
+        </header>
+        <div class="space-y-4">${blocksHtml}</div>
+      `;
+    }
+
+    function openVictimChronology(victimId) {
+      const v = VICTIM_CASES.find(item => item.id === victimId);
+      if (!v) return;
+
+      openContentModal('VICTIM CHRONOLOGY', v.name, `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-black/20">
+            <span class="font-mono text-xs font-extrabold text-black">${escapeHtml(v.role)}</span>
+            <span class="font-mono text-xs font-extrabold text-crimson-600">${escapeHtml(v.scamType)}</span>
+          </div>
+          <blockquote class="bg-white border-l-2 border-black pl-4 py-1 text-xs sm:text-sm italic text-black">
+            ${escapeHtml(v.quote)}
+          </blockquote>
+          <div class="space-y-2.5">
+            ${v.chronology.map(item => `
+              <div class="rounded bg-white border border-black/20 border-l-4 border-l-crimson-600 p-3.5">
+                <div class="font-mono text-[11px] font-extrabold uppercase text-crimson-600 mb-1">${escapeHtml(item.step)}</div>
+                <p class="text-xs sm:text-sm text-black leading-relaxed">${escapeHtml(item.detail)}</p>
+              </div>
+            `).join('')}
+          </div>
+          <div class="rounded bg-black text-white p-3.5 font-mono text-xs font-bold">
+            OUTCOME // ${escapeHtml(v.outcome)}
+          </div>
+          <div class="pt-3 flex flex-wrap items-center justify-between gap-3 border-t border-black/20">
+            <button type="button" onclick="openVictimArticleInTab('${v.articleId}')"
+              class="inline-flex items-center justify-center px-4 py-2.5 rounded-lg border border-black bg-white hover:bg-black hover:text-white text-black font-bold text-xs transition">
+              Read in Victims Tab
+            </button>
+            <a href="?article=${encodeURIComponent(v.articleId)}#article-${encodeURIComponent(v.articleId)}"
+              target="_blank" rel="noopener noreferrer"
+              onclick="return handleOpenArticle(event, '${v.articleId}')"
+              class="inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-crimson-600 hover:bg-crimson-700 text-white font-bold text-xs transition">
+              Open Full Victim Article (New Tab) →
+            </a>
+          </div>
+        </div>
+      `);
+    }
+
+    /* ---------------------------------------------------------------------
+       9. TRANSFER BUFFER SIMULATION GAME
+       --------------------------------------------------------------------- */
+    function setSimMode(mode) {
+      if (state.simRaf) cancelAnimationFrame(state.simRaf);
+      state.simRaf = null;
+      state.simRunning = false;
+      state.simMode = mode;
+
+      const isIBG = mode === 'ibg';
+      const ibgBtn = document.getElementById('sim-mode-ibg');
+      const instBtn = document.getElementById('sim-mode-instant');
+      const startBtn = document.getElementById('sim-start-btn');
+      const freezeBtn = document.getElementById('sim-freeze-btn');
+      const resultPanel = document.getElementById('sim-result-panel');
+      const hint = document.getElementById('sim-mode-hint');
+      const statusText = document.getElementById('sim-status-text');
+      const statusDot = document.getElementById('sim-status-dot');
+      const msDisplay = document.getElementById('sim-ms-display');
+      const progress = document.getElementById('sim-progress');
+
+      if (ibgBtn && instBtn) {
+        ibgBtn.setAttribute('aria-selected', String(isIBG));
+        instBtn.setAttribute('aria-selected', String(!isIBG));
+        ibgBtn.className = isIBG
+          ? 'px-3.5 py-2 rounded font-mono text-[11px] font-extrabold uppercase border transition bg-crimson-600 text-white border-crimson-600'
+          : 'px-3.5 py-2 rounded font-mono text-[11px] font-extrabold uppercase border transition bg-white text-black border-black/30 hover:border-black';
+        instBtn.className = !isIBG
+          ? 'px-3.5 py-2 rounded font-mono text-[11px] font-extrabold uppercase border transition bg-crimson-600 text-white border-crimson-600'
+          : 'px-3.5 py-2 rounded font-mono text-[11px] font-extrabold uppercase border transition bg-white text-black border-black/30 hover:border-black';
+      }
+
+      const nodes = isIBG
+        ? { t2: '12 PM / 4 PM batch', d2: 'Processed by batch window', t3: 'Opportunity to stop', d3: 'Bank can stop if detected halfway', t4: 'Batch released', d4: 'Sent after batch processing' }
+        : { t2: 'Money mule account', d2: 'Money lands instantly', t3: 'Multiple mule layers', d3: 'Moved out in seconds', t4: 'E-wallet, crypto or ATM', d4: 'Cross-bank trace up to 14 days' };
+
+      document.getElementById('sim-node2-title').textContent = nodes.t2;
+      document.getElementById('sim-node2-desc').textContent = nodes.d2;
+      document.getElementById('sim-node3-title').textContent = nodes.t3;
+      document.getElementById('sim-node3-desc').textContent = nodes.d3;
+      document.getElementById('sim-node4-title').textContent = nodes.t4;
+      document.getElementById('sim-node4-desc').textContent = nodes.d4;
+
+      if (startBtn) {
+        startBtn.textContent = isIBG ? 'Start IBG Transfer (Batch) →' : 'Start Instant / QR Transfer →';
+        startBtn.classList.remove('hidden');
+      }
+      if (freezeBtn) {
+        freezeBtn.textContent = isIBG ? 'STOP TRANSACTION NOW!' : 'REPORT TO NSRC HOTLINE!';
+        freezeBtn.classList.add('hidden');
+        freezeBtn.disabled = true;
+      }
+      if (hint) hint.textContent = isIBG ? 'IBG transfer: processed by batch at 12 PM and 4 PM.' : 'Instant transfer / QR: moves out in seconds.';
+      if (statusText) statusText.textContent = isIBG ? 'STANDBY // Ready to simulate an IBG batch transfer (12 PM and 4 PM).' : 'STANDBY // Ready to simulate an instant transfer or QR transfer.';
+      if (resultPanel) resultPanel.classList.add('hidden');
+      if (statusDot) statusDot.className = 'w-3 h-3 rounded-full bg-crimson-600 shrink-0';
+      if (msDisplay) msDisplay.textContent = '0.00 s';
+      if (progress) progress.style.width = '0%';
+      updateSimNodes(0);
+    }
+
+    function updateSimNodes(activeHop) {
+      document.querySelectorAll('.sim-node').forEach(el => {
+        const num = Number(el.getAttribute('data-node'));
+        const meta = el.querySelector('.sim-node-meta');
+        const title = el.querySelector('.sim-node-title');
+        const desc = el.querySelector('.sim-node-desc');
+        if (num <= activeHop) {
+          el.classList.remove('bg-white', 'border-black/25');
+          el.classList.add('bg-crimson-600', 'border-black');
+          if (meta) meta.className = 'sim-node-meta font-mono text-[10px] font-bold text-white/90';
+          if (title) title.className = 'sim-node-title font-extrabold text-sm text-white mt-1';
+          if (desc) desc.className = 'sim-node-desc text-xs text-white/90 mt-0.5';
+        } else {
+          el.classList.remove('bg-crimson-600', 'border-black');
+          el.classList.add('bg-white', 'border-black/25');
+          if (meta) meta.className = 'sim-node-meta font-mono text-[10px] font-bold text-black/70';
+          if (title) title.className = 'sim-node-title font-extrabold text-sm text-black mt-1';
+          if (desc) desc.className = 'sim-node-desc text-xs text-black/75 mt-0.5';
+        }
+      });
+    }
+
+    function startTransferSim() {
+      try {
+        if (state.simRaf) cancelAnimationFrame(state.simRaf);
+        state.simRunning = true;
+        state.simStartTs = performance.now();
+        let lastHop = 0;
+
+        const isIBG = state.simMode === 'ibg';
+        const totalMs = isIBG ? 5500 : 1200;
+
+        document.getElementById('sim-start-btn').classList.add('hidden');
+        const freezeBtn = document.getElementById('sim-freeze-btn');
+        freezeBtn.classList.remove('hidden');
+        freezeBtn.disabled = false;
+        document.getElementById('sim-result-panel').classList.add('hidden');
+        document.getElementById('sim-status-dot').className = 'w-3 h-3 rounded-full bg-crimson-600 animate-ping shrink-0';
+
+        function step(now) {
+          if (!state.simRunning) return;
+          const elapsed = Math.min(totalMs, now - state.simStartTs);
+          const pct = Math.min(100, (elapsed / totalMs) * 100);
+          const secLabel = `${(elapsed / 1000).toFixed(2)} s`;
+
+          let hop = 1;
+          let statusLabel = '';
+          if (isIBG) {
+            if (elapsed >= totalMs) { hop = 4; statusLabel = 'PROCESSED // IBG batch at 12 PM / 4 PM completed.'; }
+            else if (elapsed >= 3400) { hop = 3; statusLabel = 'BATCH WINDOW // Bank still has an opportunity to stop if detected halfway.'; }
+            else if (elapsed >= 1200) { hop = 2; statusLabel = 'WAITING // Transfer held for 12 PM / 4 PM batch processing.'; }
+            else { hop = 1; statusLabel = 'SUBMITTED // Entered Interbank GIRO (IBG) queue.'; }
+          } else {
+            if (elapsed >= 1000) { hop = 4; statusLabel = 'MOVED OUT // Into e-wallet, cryptocurrency, or cross-bank ATM.'; }
+            else if (elapsed >= 620) { hop = 3; statusLabel = 'LAYERING // Moving through layers of mule accounts in seconds.'; }
+            else if (elapsed >= 260) { hop = 2; statusLabel = 'INSTANT // Money landed in the money mule account immediately.'; }
+            else { hop = 1; statusLabel = 'APPROVED // User tapped confirm on instant transfer or QR.'; }
+          }
+
+          if (hop !== lastHop) {
+            lastHop = hop;
+            playTone(isIBG ? (280 + hop * 55) : (320 + hop * 110), 0.08, 'triangle', 0.04);
+          }
+
+          document.getElementById('sim-ms-display').textContent = secLabel;
+          document.getElementById('sim-progress').style.width = `${pct}%`;
+          document.getElementById('sim-status-text').textContent = statusLabel;
+          updateSimNodes(hop);
+
+          if (elapsed >= totalMs) {
+            concludeTransferSim(elapsed, true);
+            return;
+          }
+          state.simRaf = requestAnimationFrame(step);
+        }
+        state.simRaf = requestAnimationFrame(step);
+      } catch (err) {}
+    }
+
+    function triggerKillSwitch() {
+      if (!state.simRunning) return;
+      const totalMs = state.simMode === 'ibg' ? 5500 : 1200;
+      const elapsed = Math.min(totalMs, performance.now() - state.simStartTs);
+      concludeTransferSim(elapsed, false);
+    }
+
+    function concludeTransferSim(elapsed, timedOut) {
+      if (state.simRaf) cancelAnimationFrame(state.simRaf);
+      state.simRaf = null;
+      state.simRunning = false;
+
+      const isIBG = state.simMode === 'ibg';
+      const secLabel = `${(elapsed / 1000).toFixed(2)} s`;
+      const startBtn = document.getElementById('sim-start-btn');
+      const freezeBtn = document.getElementById('sim-freeze-btn');
+      const resultPanel = document.getElementById('sim-result-panel');
+      const resultTitle = document.getElementById('sim-result-title');
+      const resultDesc = document.getElementById('sim-result-desc');
+      const statusDot = document.getElementById('sim-status-dot');
+
+      freezeBtn.classList.add('hidden');
+      freezeBtn.disabled = true;
+      startBtn.classList.remove('hidden');
+      startBtn.textContent = isIBG ? 'Run IBG Simulation Again' : 'Run Instant / QR Again';
+      resultPanel.classList.remove('hidden', 'bg-crimson-600', 'bg-black', 'text-white', 'border-black');
+
+      if (isIBG && !timedOut) {
+        playTone(587.33, 0.14, 'triangle', 0.06);
+        setTimeout(() => playTone(783.99, 0.18, 'triangle', 0.06), 90);
+        statusDot.className = 'w-3 h-3 rounded-full bg-black shrink-0';
+        resultPanel.classList.add('bg-black', 'text-white', 'border-black');
+        resultTitle.textContent = `STOPPED DURING IBG BATCH WINDOW (${secLabel})`;
+        resultDesc.textContent = 'Because an IBG transfer is processed by batch (12 PM and 4 PM), the bank has an opportunity to stop the transaction if the scam is detected halfway.';
+      } else if (isIBG && timedOut) {
+        playTone(210, 0.24, 'sawtooth', 0.05);
+        statusDot.className = 'w-3 h-3 rounded-full bg-crimson-600 shrink-0';
+        resultPanel.classList.add('bg-crimson-600', 'text-white', 'border-black');
+        resultTitle.textContent = `BATCH WINDOW PASSED (${secLabel})`;
+        resultDesc.textContent = 'Even with a batch window, once the batch is processed and approved money leaves, you must report immediately to the NSRC hotline. Obtaining bank records can take an estimated one to two months, and police cannot return the money directly without a complete investigation paper and a formal court order.';
+      } else if (!timedOut && elapsed < 620) {
+        playTone(523.25, 0.16, 'triangle', 0.06);
+        statusDot.className = 'w-3 h-3 rounded-full bg-black shrink-0';
+        resultPanel.classList.add('bg-black', 'text-white', 'border-black');
+        resultTitle.textContent = `REPORTED IMMEDIATELY AT ${secLabel}`;
+        resultDesc.textContent = 'Reporting immediately to the NSRC hotline gives authorities a chance to freeze the money before it is layered out. Remember that modern instant transfers and QR transfers have no 12 PM and 4 PM IBG buffer, so detecting and stopping the scam before tapping confirm is far more effective.';
+      } else {
+        playTone(185, 0.26, 'sawtooth', 0.055);
+        statusDot.className = 'w-3 h-3 rounded-full bg-crimson-600 shrink-0';
+        resultPanel.classList.add('bg-crimson-600', 'text-white', 'border-black');
+        resultTitle.textContent = `MONEY ALREADY LAYERED OUT (${secLabel})`;
+        resultDesc.textContent = 'Once approved, instant transfers and QR transfers land in the recipient account immediately and move through layers of mule accounts within seconds. Tracing can take up to 14 days for cross-bank withdrawal, bank records take an estimated one to two months, and returning money requires a complete investigation paper and a formal court order. Prevention before transferring is the best solution so far.';
+      }
+    }
+
+    /* ---------------------------------------------------------------------
+       10. 5-STEP DECISION CHECK QUIZ
+       --------------------------------------------------------------------- */
     function selectQuizOption(qid, optIndex) {
-      if (quizAnswers[qid] !== undefined) return;
-      quizAnswers[qid] = optIndex;
+      if (state.quizAnswers[qid] !== undefined) return;
+      state.quizAnswers[qid] = optIndex;
+      const q = OVERCOME_QUIZ.find(item => item.id === qid);
+      if (q) {
+        if (optIndex === q.correctIndex) {
+          playTone(523.25, 0.1, 'triangle', 0.05);
+          setTimeout(() => playTone(659.25, 0.14, 'triangle', 0.05), 80);
+        } else {
+          playTone(220, 0.18, 'sawtooth', 0.045);
+        }
+      }
       renderQuizGame();
     }
 
     function resetQuizGame() {
-      quizAnswers = {};
+      state.quizAnswers = {};
       renderQuizGame();
+      showToast('Quiz reset — ready to play again');
     }
 
     function renderQuizGame() {
       const container = document.getElementById('overcome-quiz-container');
       const scoreEl = document.getElementById('quiz-score-val');
+      const progEl = document.getElementById('quiz-progress-val');
       if (!container) return;
 
       let correctCount = 0;
       OVERCOME_QUIZ.forEach(q => {
-        if (quizAnswers[q.id] === q.correctIndex) correctCount += 1;
+        if (state.quizAnswers[q.id] === q.correctIndex) correctCount += 1;
       });
-      if (scoreEl) scoreEl.textContent = `${correctCount} / ${OVERCOME_QUIZ.length}`;
-
-      const answeredCount = Object.keys(quizAnswers).length;
+      const answeredCount = Object.keys(state.quizAnswers).length;
       const allDone = answeredCount === OVERCOME_QUIZ.length;
+
+      if (scoreEl) scoreEl.textContent = `${correctCount} / ${OVERCOME_QUIZ.length}`;
+      if (progEl) progEl.textContent = `${answeredCount} / ${OVERCOME_QUIZ.length} ANSWERED`;
 
       container.innerHTML = `
         <div class="space-y-4">
           ${OVERCOME_QUIZ.map((q, qIdx) => {
-            const picked = quizAnswers[q.id];
+            const picked = state.quizAnswers[q.id];
             const isAnswered = picked !== undefined;
             const isCorrect = picked === q.correctIndex;
             return `
-              <div class="rounded border border-black/25 bg-white p-4 sm:p-5 space-y-3">
+              <div class="rounded-lg border border-black/25 bg-white p-4 sm:p-5 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                  <span class="font-mono text-[10px] font-extrabold uppercase text-crimson-600">${q.step}</span>
+                  <span class="font-mono text-[10px] font-extrabold uppercase text-crimson-600">${escapeHtml(q.step)}</span>
                   ${isAnswered ? `
                     <span class="font-mono text-[10px] font-extrabold uppercase px-2 py-0.5 rounded ${isCorrect ? 'bg-black text-white' : 'bg-crimson-600 text-white'}">
                       ${isCorrect ? 'CORRECT' : 'INCORRECT'}
@@ -1778,7 +2170,7 @@
                   ` : ''}
                 </div>
                 <p class="text-sm sm:text-[15px] font-extrabold text-black leading-snug">
-                  ${qIdx + 1}. ${q.question}
+                  ${qIdx + 1}. ${escapeHtml(q.question)}
                 </p>
                 <div class="space-y-2">
                   ${q.options.map((opt, optIdx) => {
@@ -1790,15 +2182,15 @@
                     }
                     return `
                       <button type="button" onclick="selectQuizOption('${q.id}', ${optIdx})" ${isAnswered ? 'disabled' : ''}
-                        class="w-full text-left p-3.5 rounded border-2 text-xs sm:text-[13px] font-bold leading-snug transition ${cls}">
-                        ${opt}
+                        class="w-full text-left p-3.5 rounded-lg border-2 text-xs sm:text-[13px] font-bold leading-snug transition ${cls}">
+                        ${escapeHtml(opt)}
                       </button>
                     `;
                   }).join('')}
                 </div>
                 ${isAnswered ? `
-                  <div class="p-3 rounded bg-white border-l-4 ${isCorrect ? 'border-l-black' : 'border-l-crimson-600'} text-xs sm:text-[13px] text-black leading-relaxed">
-                    ${q.explanation}
+                  <div class="p-3 rounded bg-white border-l-4 ${isCorrect ? 'border-l-black' : 'border-l-crimson-600'} text-xs sm:text-[13px] text-black leading-relaxed animate-fade-up">
+                    ${escapeHtml(q.explanation)}
                   </div>
                 ` : ''}
               </div>
@@ -1807,7 +2199,7 @@
         </div>
 
         ${allDone ? `
-          <div class="rounded bg-black text-white border-l-4 border-l-crimson-600 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="rounded-lg bg-black text-white border-l-4 border-l-crimson-600 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-fade-up">
             <div class="space-y-1">
               <div class="font-mono text-xs font-extrabold uppercase text-crimson-600">GAME COMPLETE // ${correctCount} / ${OVERCOME_QUIZ.length}</div>
               <p class="text-xs sm:text-sm font-bold text-white">
@@ -1815,10 +2207,10 @@
               </p>
             </div>
             <div class="flex flex-wrap gap-2.5 shrink-0">
-              <a href="#overcome-article" class="px-4 py-2.5 rounded bg-white text-black hover:bg-white/90 font-mono text-xs font-extrabold uppercase transition">
+              <a href="#overcome-article" class="px-4 py-2.5 rounded-lg bg-white text-black hover:bg-white/90 font-mono text-xs font-extrabold uppercase transition">
                 Review Article ↑
               </a>
-              <button type="button" onclick="resetQuizGame()" class="px-4 py-2.5 rounded bg-crimson-600 hover:bg-crimson-700 text-white font-mono text-xs font-extrabold uppercase transition">
+              <button type="button" onclick="resetQuizGame()" class="px-4 py-2.5 rounded-lg bg-crimson-600 hover:bg-crimson-700 text-white font-mono text-xs font-extrabold uppercase transition">
                 Play Again ↻
               </button>
             </div>
@@ -1828,22 +2220,20 @@
     }
 
     /* ---------------------------------------------------------------------
-       10. WALKING RINGGIT MALAYSIA BANKNOTES ("Ringgit Malaysia: ON / OFF")
+       11. WALKING RINGGIT MALAYSIA BANKNOTES (Resize-Safe Animation Loop)
        --------------------------------------------------------------------- */
-    let roamingEnabled = true;
-    let roamingRafId = null;
-    let roamingBills = [];
-
     function spawnRoamTag(x, y, text) {
-      const layer = document.getElementById('roaming-money-layer');
-      if (!layer) return;
-      const tag = document.createElement('div');
-      tag.className = 'roam-pop-tag px-3 py-1 rounded font-mono text-[11px] font-extrabold uppercase bg-crimson-600 text-white border border-black shadow-lg whitespace-nowrap';
-      tag.style.left = `${Math.min(window.innerWidth - 105, Math.max(105, x))}px`;
-      tag.style.top = `${Math.max(85, y)}px`;
-      tag.textContent = text;
-      layer.appendChild(tag);
-      setTimeout(() => tag.remove(), 1150);
+      try {
+        const layer = document.getElementById('roaming-money-layer');
+        if (!layer) return;
+        const tag = document.createElement('div');
+        tag.className = 'roam-pop-tag px-3 py-1 rounded font-mono text-[11px] font-extrabold uppercase bg-crimson-600 text-white border border-black shadow-lg whitespace-nowrap';
+        tag.style.left = `${Math.min(window.innerWidth - 105, Math.max(105, x))}px`;
+        tag.style.top = `${Math.max(85, y)}px`;
+        tag.textContent = text;
+        layer.appendChild(tag);
+        setTimeout(() => tag.remove(), 1150);
+      } catch (err) {}
     }
 
     function initRoamingMoney() {
@@ -1851,9 +2241,9 @@
         const layer = document.getElementById('roaming-money-layer');
         if (!layer) return;
         layer.innerHTML = '';
-        roamingBills = [];
+        state.roamingBills = [];
 
-        const modes = ['floor', 'floor', 'roam', 'roam', 'perimeter'];
+        const modes = ['floor', 'floor', 'roam', 'perimeter'];
         const w = window.innerWidth;
         const h = window.innerHeight;
 
@@ -1861,7 +2251,7 @@
           const el = document.createElement('div');
           el.className = 'roam-bill';
           el.title = 'Ringgit Malaysia (RM10)';
-          el.innerHTML = createWalkingRinggitSVG(idx);
+          el.innerHTML = createWalkingRinggitSVG();
 
           const isFloor = mode === 'floor';
           const isPerim = mode === 'perimeter';
@@ -1871,8 +2261,8 @@
             mode,
             x: isFloor ? (idx === 0 ? 32 : Math.max(160, w - 190)) : (80 + Math.random() * Math.max(120, w - 250)),
             y: isFloor ? (h - 96) : (isPerim ? 84 : (110 + Math.random() * Math.max(120, h - 250))),
-            vx: (Math.random() > 0.5 ? 1 : -1) * (isFloor ? (0.9 + idx * 0.25) : (0.75 + Math.random() * 0.65)),
-            vy: isFloor ? 0 : (isPerim ? 0 : (Math.random() > 0.5 ? 1 : -1) * (0.45 + Math.random() * 0.45)),
+            vx: (Math.random() > 0.5 ? 1 : -1) * (isFloor ? (0.85 + idx * 0.2) : (0.7 + Math.random() * 0.5)),
+            vy: isFloor ? 0 : (isPerim ? 0 : (Math.random() > 0.5 ? 1 : -1) * (0.45 + Math.random() * 0.4)),
             boost: 0,
             side: 0
           };
@@ -1883,35 +2273,45 @@
             if (!isFloor && !isPerim) bill.vy = (Math.random() > 0.5 ? 1 : -1) * (2.0 + Math.random() * 1.2);
             const lines = ['RM10 LARI 0.01s!', 'RINGGIT KE MULE ACCOUNT!', 'RM10 LESAP!'];
             spawnRoamTag(bill.x + 68, bill.y, lines[Math.floor(Math.random() * lines.length)]);
+            playTone(680, 0.07, 'sine', 0.03);
           });
 
           layer.appendChild(el);
-          roamingBills.push(bill);
+          state.roamingBills.push(bill);
         });
 
-        startRoamingLoop();
+        syncRoamingToggleUI();
+        layer.classList.toggle('hidden', !state.roamingEnabled);
+        if (state.roamingEnabled) startRoamingLoop();
       } catch (err) {}
     }
 
+    function pauseRoamingLoop() {
+      if (state.roamingRafId) {
+        cancelAnimationFrame(state.roamingRafId);
+        state.roamingRafId = null;
+      }
+    }
+
     function startRoamingLoop() {
-      if (roamingRafId) cancelAnimationFrame(roamingRafId);
+      pauseRoamingLoop();
+      if (!state.roamingEnabled) return;
 
       function animateBills() {
-        if (!roamingEnabled) return;
+        if (!state.roamingEnabled) return;
         const w = window.innerWidth;
         const h = window.innerHeight;
-        const isMobile = w < 640;
-        const scale = isMobile ? 0.78 : 1;
+        const scale = w < 640 ? 0.72 : 0.96;
         const billW = 136 * scale;
         const billH = 92 * scale;
         const topSafe = 72;
 
-        roamingBills.forEach(b => {
+        state.roamingBills.forEach(b => {
           if (b.boost > 0) {
             b.boost -= 1;
             if (b.boost === 0) {
-              b.vx = Math.sign(b.vx || 1) * (b.mode === 'floor' ? 1.1 : 0.9);
-              if (b.mode === 'roam') b.vy = Math.sign(b.vy || 1) * 0.6;
+              b.vx = Math.sign(b.vx || 1) * (b.mode === 'floor' ? 1.0 : 0.85);
+              if (b.mode === 'roam') b.vy = Math.sign(b.vy || 1) * 0.55;
             }
           }
 
@@ -1919,11 +2319,10 @@
             b.x += b.vx;
             b.y = h - billH - 6;
             if (b.x <= 8) { b.x = 8; b.vx = Math.abs(b.vx); }
-            if (b.x >= w - billW - 8) { b.x = w - billW - 8; b.vx = -Math.abs(b.vx); }
-            const tilt = b.vx < 0 ? -3 : 3;
-            b.el.style.transform = `translate3d(${b.x}px, ${b.y}px, 0) scale(${scale}) rotate(${tilt}deg)`;
+            if (b.x >= w - billW - 8) { b.x = Math.max(8, w - billW - 8); b.vx = -Math.abs(b.vx); }
+            b.el.style.transform = `translate3d(${b.x}px, ${b.y}px, 0) scale(${scale}) rotate(${b.vx < 0 ? -3 : 3}deg)`;
           } else if (b.mode === 'perimeter') {
-            const spd = b.boost > 0 ? 3.1 : 1.25;
+            const spd = b.boost > 0 ? 3.0 : 1.15;
             let rot = 0;
             if (b.side === 0) {
               b.x += spd; b.y = topSafe; rot = 0;
@@ -1943,53 +2342,131 @@
             b.x += b.vx;
             b.y += b.vy;
             if (b.x <= 8) { b.x = 8; b.vx = Math.abs(b.vx); }
-            if (b.x >= w - billW - 8) { b.x = w - billW - 8; b.vx = -Math.abs(b.vx); }
+            if (b.x >= w - billW - 8) { b.x = Math.max(8, w - billW - 8); b.vx = -Math.abs(b.vx); }
             if (b.y <= topSafe) { b.y = topSafe; b.vy = Math.abs(b.vy); }
-            if (b.y >= h - billH - 12) { b.y = h - billH - 12; b.vy = -Math.abs(b.vy); }
-            const tilt = b.vx < 0 ? -4 : 4;
-            b.el.style.transform = `translate3d(${b.x}px, ${b.y}px, 0) scale(${scale}) rotate(${tilt}deg)`;
+            if (b.y >= h - billH - 12) { b.y = Math.max(topSafe, h - billH - 12); b.vy = -Math.abs(b.vy); }
+            b.el.style.transform = `translate3d(${b.x}px, ${b.y}px, 0) scale(${scale}) rotate(${b.vx < 0 ? -4 : 4}deg)`;
           }
         });
 
-        roamingRafId = requestAnimationFrame(animateBills);
+        state.roamingRafId = requestAnimationFrame(animateBills);
       }
 
-      roamingRafId = requestAnimationFrame(animateBills);
+      state.roamingRafId = requestAnimationFrame(animateBills);
     }
 
-    function toggleRoamingMoney() {
-      roamingEnabled = !roamingEnabled;
-      const layer = document.getElementById('roaming-money-layer');
+    function syncRoamingToggleUI() {
+      const btn = document.getElementById('money-roam-btn');
+      const btnMob = document.getElementById('money-roam-btn-mobile');
       const label = document.getElementById('money-roam-label');
+      const labelMob = document.getElementById('money-roam-label-mobile');
       const track = document.getElementById('money-switch-track');
       const knob = document.getElementById('money-switch-knob');
 
-      if (layer) layer.classList.toggle('hidden', !roamingEnabled);
-      if (label) label.textContent = roamingEnabled ? 'Ringgit Malaysia: ON' : 'Ringgit Malaysia: OFF';
-      if (track) track.className = roamingEnabled
+      if (btn) btn.setAttribute('aria-pressed', String(state.roamingEnabled));
+      if (btnMob) btnMob.setAttribute('aria-pressed', String(state.roamingEnabled));
+      if (label) label.textContent = state.roamingEnabled ? 'Ringgit Malaysia: ON' : 'Ringgit Malaysia: OFF';
+      if (labelMob) labelMob.textContent = state.roamingEnabled ? 'RM: ON' : 'RM: OFF';
+      if (track) track.className = state.roamingEnabled
         ? 'w-9 h-4 rounded-full bg-crimson-600 p-0.5 flex items-center transition-colors'
         : 'w-9 h-4 rounded-full bg-white/30 p-0.5 flex items-center transition-colors';
-      if (knob) knob.className = roamingEnabled
+      if (knob) knob.className = state.roamingEnabled
         ? 'w-3 h-3 rounded-full bg-white transform translate-x-5 transition-transform'
         : 'w-3 h-3 rounded-full bg-white transform translate-x-0 transition-transform';
+    }
 
-      if (roamingEnabled) startRoamingLoop();
-      else if (roamingRafId) cancelAnimationFrame(roamingRafId);
+    function toggleRoamingMoney() {
+      state.roamingEnabled = !state.roamingEnabled;
+      const layer = document.getElementById('roaming-money-layer');
+      const reader = document.getElementById('article-reader-view');
+      const readerVisible = reader && !reader.classList.contains('hidden');
+
+      if (layer) layer.classList.toggle('hidden', !state.roamingEnabled || readerVisible);
+      syncRoamingToggleUI();
+
+      if (state.roamingEnabled && !readerVisible) startRoamingLoop();
+      else pauseRoamingLoop();
     }
 
     /* ---------------------------------------------------------------------
-       11. INITIALIZATION
+       12. NAVIGATION, MOBILE MENU, SCROLL PROGRESS & ACTIVE SECTION SPY
+       --------------------------------------------------------------------- */
+    function toggleMobileMenu(forceState) {
+      const drawer = document.getElementById('mobile-nav-drawer');
+      const toggleBtn = document.getElementById('mobile-menu-toggle');
+      const iconPath = document.getElementById('mobile-menu-icon');
+      if (!drawer) return;
+
+      const isCurrentlyOpen = !drawer.classList.contains('hidden');
+      const nextOpen = typeof forceState === 'boolean' ? forceState : !isCurrentlyOpen;
+
+      drawer.classList.toggle('hidden', !nextOpen);
+      if (toggleBtn) toggleBtn.setAttribute('aria-expanded', String(nextOpen));
+      if (iconPath) iconPath.setAttribute('d', nextOpen ? 'M6 18L18 6M6 6l12 12' : 'M4 6h16M4 12h16M4 18h16');
+    }
+
+    function updateScrollProgress() {
+      try {
+        const doc = document.documentElement;
+        const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+        const pct = Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100));
+        const readerBar = document.getElementById('reader-progress-bar');
+        const reader = document.getElementById('article-reader-view');
+        const inReader = reader && !reader.classList.contains('hidden');
+
+        if (readerBar && inReader) readerBar.style.width = `${pct}%`;
+      } catch (err) {}
+    }
+
+    function initScrollSpy() {
+      try {
+        if (!('IntersectionObserver' in window)) return;
+        const sections = document.querySelectorAll('main section[id]');
+        const navLinks = document.querySelectorAll('[data-nav-link]');
+        if (!sections.length || !navLinks.length) return;
+
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              const id = entry.target.getAttribute('id');
+              navLinks.forEach(link => {
+                link.classList.toggle('nav-link-active', link.getAttribute('data-nav-link') === id);
+              });
+            }
+          });
+        }, { rootMargin: '-25% 0px -60% 0px', threshold: 0 });
+
+        sections.forEach(sec => observer.observe(sec));
+      } catch (err) {}
+    }
+
+    /* ---------------------------------------------------------------------
+       13. INITIALIZATION
        --------------------------------------------------------------------- */
     window.addEventListener('DOMContentLoaded', () => {
       renderMainArticleCard();
+      renderCrimeChart();
       renderVictimDossiers();
       renderVictimArticlesInline();
       setSimMode('instant');
       renderQuizGame();
       initRoamingMoney();
+      initScrollSpy();
       checkArticleHashRoute();
+      updateScrollProgress();
     });
 
+    window.addEventListener('scroll', updateScrollProgress, { passive: true });
+    window.addEventListener('resize', () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      state.roamingBills.forEach(b => {
+        b.x = Math.min(Math.max(8, b.x), Math.max(8, w - 144));
+        b.y = Math.min(Math.max(72, b.y), Math.max(72, h - 104));
+      });
+      if (w >= 768) toggleMobileMenu(false);
+      updateScrollProgress();
+    });
     window.addEventListener('hashchange', checkArticleHashRoute);
   </script>
 </body>
