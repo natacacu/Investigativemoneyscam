@@ -154,11 +154,6 @@
       </div>
     </div>
 
-    <!-- Article Switcher Bar -->
-    <div class="border-b border-black/15 bg-white">
-      <div id="reader-article-tabs" class="max-w-3xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap gap-2"></div>
-    </div>
-
     <!-- Full Article Content Container -->
     <article id="reader-article-content" class="max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-6"></article>
   </div>
@@ -176,9 +171,10 @@
       <div class="flex flex-wrap items-center gap-4 sm:gap-6">
         <nav aria-label="Primary Navigation" class="flex items-center gap-3 sm:gap-5 font-mono text-[11px] sm:text-xs font-bold uppercase text-white">
           <a href="#backstory" class="hover:text-crimson-600 transition">Story</a>
-          <a href="#media-articles" class="hover:text-crimson-600 transition">Articles</a>
+          <a href="#media-articles" class="hover:text-crimson-600 transition">Article</a>
           <a href="#perspectives" class="hover:text-crimson-600 transition">Sources</a>
-          <a href="#trace-lab" class="hover:text-crimson-600 transition">Interactive</a>
+          <a href="#overcome-infographic" class="hover:text-crimson-600 transition">Infographic</a>
+          <a href="#trace-lab" class="hover:text-crimson-600 transition">Game</a>
         </nav>
 
         <!-- Standardized Ringgit Malaysia ON / OFF Button -->
@@ -246,7 +242,7 @@
     </section>
 
     <!-- ===================================================================
-         SECTION 2: VIDEO DOCUMENTARY & INVESTIGATIVE ARTICLES
+         SECTION 2: VIDEO DOCUMENTARY & MAIN INVESTIGATIVE ARTICLE
          =================================================================== -->
     <section id="media-articles" class="pt-10 border-t border-black/20 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
@@ -283,16 +279,16 @@
         </div>
       </div>
 
-      <!-- Right Column (6 Cols): Investigative Articles -->
+      <!-- Right Column (6 Cols): Main Investigative Article -->
       <div class="lg:col-span-6 space-y-3.5">
         <div class="font-mono text-xs font-extrabold uppercase tracking-wider text-crimson-600">
-          03 // INVESTIGATIVE ARTICLES
+          03 // MAIN ARTICLE
         </div>
         <h2 class="text-xl sm:text-2xl font-black tracking-tight text-black">
-          Published Reports (New Tab)
+          Main Investigative Article
         </h2>
 
-        <div id="articles-list" class="divide-y divide-black/20"></div>
+        <div id="articles-list"></div>
       </div>
     </section>
 
@@ -308,16 +304,36 @@
           Victims, Banking System &amp; Law Enforcement
         </h2>
         <p class="text-sm text-black/80 max-w-3xl">
-          Primary interviews conducted across all three sides of Malaysia’s online fraud ecosystem. Select any victim below to view their individual chronology pop-up and open the full investigative article in a new tab.
+          Primary interviews conducted across all three sides of Malaysia’s online fraud ecosystem. Select any victim below to view their chronology pop-up or open their dedicated article in a new tab.
         </p>
       </div>
 
-      <!-- Part A: Victim Dossiers -->
+      <!-- Part A: Victim Dossiers & Dedicated Victim Articles -->
       <div class="space-y-4">
-        <h3 class="text-lg sm:text-xl font-black text-black">
-          A. Victim Dossiers
-        </h3>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h3 class="text-lg sm:text-xl font-black text-black">
+            A. Victims
+          </h3>
+          <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Victims view switcher">
+            <button id="victims-tab-dossiers" role="tab" aria-selected="true" onclick="setVictimsView('dossiers')"
+              class="px-3 py-1.5 rounded font-mono text-[11px] font-extrabold uppercase border transition bg-crimson-600 text-white border-crimson-600">
+              Victim Dossiers
+            </button>
+            <button id="victims-tab-articles" role="tab" aria-selected="false" onclick="setVictimsView('articles')"
+              class="px-3 py-1.5 rounded font-mono text-[11px] font-extrabold uppercase border transition bg-white text-black border-black/30 hover:border-black">
+              Victim Articles (3)
+            </button>
+          </div>
+        </div>
+
+        <!-- Victim Dossiers Grid -->
         <div id="victim-dossiers-list" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+
+        <!-- Victim Articles View (Hidden until "Victim Articles (3)" tab selected) -->
+        <div id="victim-articles-panel" class="hidden space-y-5">
+          <div id="victim-articles-switcher" class="flex flex-wrap gap-2"></div>
+          <div id="victim-article-inline" class="rounded border-2 border-black bg-white p-5 sm:p-8 space-y-5"></div>
+        </div>
       </div>
 
       <!-- Part B: Institutional & Enforcement Pull Quotes -->
@@ -346,119 +362,311 @@
           </blockquote>
         </div>
       </div>
-
-      <!-- Part C: Cross-Perspective Comparison -->
-      <div class="space-y-4 pt-2">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-lg sm:text-xl font-black text-black">
-            C. Cross-Perspective Synthesis
-          </h3>
-          <div id="theme-buttons" class="flex flex-wrap gap-1.5"></div>
-        </div>
-        <div id="theme-matrix-output"></div>
-      </div>
     </section>
 
     <!-- ===================================================================
-         SECTION 4: RESEARCH METHODOLOGY (Still Photos Only)
+         SECTION 4: INFOGRAPHIC (Strictly from PDF 4: What can we do to overcome scam?)
          =================================================================== -->
-    <section id="methodology" class="pt-10 border-t border-black/20 space-y-5">
-      <div class="space-y-2">
-        <div class="font-mono text-xs font-extrabold uppercase tracking-wider text-crimson-600">
-          05 // RESEARCH METHODOLOGY
+    <section id="overcome-infographic" class="pt-10 border-t border-black/20 space-y-6">
+      <!-- Infographic Header Banner -->
+      <div class="rounded-lg bg-black text-white border-2 border-black border-t-4 border-t-crimson-600 p-6 sm:p-8 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-mono text-xs font-extrabold uppercase tracking-wider text-crimson-600">
+            05 // INFOGRAPHIC
+          </span>
+          <a href="#trace-lab" class="font-mono text-[11px] font-extrabold uppercase text-white underline hover:text-crimson-600 transition">
+            Play the Game Below ↓
+          </a>
         </div>
-        <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-black">
-          Field Investigation &amp; Qualitative Documentation
+        <h2 class="text-2xl sm:text-4xl font-black tracking-tight text-white leading-tight">
+          What can we do to overcome scam?
         </h2>
-        <p class="text-sm text-black/80 max-w-3xl">
-          Visual documentation of our primary research methodology—combining semi-structured interviews, institutional consultations, and transaction trail verification.
+        <p class="text-sm sm:text-[15px] text-white/90 leading-relaxed max-w-3xl">
+          Modern instant transfers and QR transfers have eliminated the Interbank GIRO (IBG) buffer at 12 PM and 4 PM, resulting in banks being unable to easily block a payment once a user approves the transaction. Therefore, detecting and stopping the scam before the money goes through multiple layers is way better and more effective than trying to recover it.
         </p>
+
+        <!-- Visual Comparison Diagram: IBG Batch vs Instant Transfer / QR -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+          <div class="rounded bg-white text-black p-4 border-2 border-white space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-[11px] font-extrabold uppercase text-black">IBG TRANSFER (BY BATCH)</span>
+              <span class="font-mono text-[11px] font-extrabold px-2 py-0.5 bg-black text-white rounded">12 PM &amp; 4 PM</span>
+            </div>
+            <svg viewBox="0 0 320 48" class="w-full h-12" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+              <rect x="4" y="14" width="76" height="22" rx="3" fill="#000000" />
+              <text x="42" y="28.5" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700">TRANSFER</text>
+              <line x1="80" y1="25" x2="112" y2="25" stroke="#000000" stroke-width="2.5" stroke-dasharray="4 3" />
+              <rect x="112" y="8" width="108" height="34" rx="3" fill="#FFFFFF" stroke="#000000" stroke-width="2" />
+              <text x="166" y="22.5" text-anchor="middle" fill="#000000" font-family="JetBrains Mono, monospace" font-size="8" font-weight="800">BATCH WINDOW</text>
+              <text x="166" y="34.5" text-anchor="middle" fill="#C82323" font-family="JetBrains Mono, monospace" font-size="8" font-weight="800">12 PM / 4 PM</text>
+              <line x1="220" y1="25" x2="248" y2="25" stroke="#000000" stroke-width="2.5" />
+              <rect x="248" y="14" width="68" height="22" rx="3" fill="#000000" />
+              <text x="282" y="28.5" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700">RECIPIENT</text>
+            </svg>
+            <p class="text-xs text-black/85 leading-relaxed">
+              Gives an opportunity for the bank to stop the transaction if the scam is detected halfway.
+            </p>
+          </div>
+
+          <div class="rounded bg-white text-black p-4 border-2 border-crimson-600 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-[11px] font-extrabold uppercase text-crimson-600">INSTANT TRANSFER / QR</span>
+              <span class="font-mono text-[11px] font-extrabold px-2 py-0.5 bg-crimson-600 text-white rounded">IN SECONDS</span>
+            </div>
+            <svg viewBox="0 0 320 48" class="w-full h-12" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+              <rect x="4" y="14" width="76" height="22" rx="3" fill="#000000" />
+              <text x="42" y="28.5" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700">CONFIRM</text>
+              <line x1="80" y1="25" x2="108" y2="25" stroke="#C82323" stroke-width="3" />
+              <polygon points="106,19 116,25 106,31" fill="#C82323" />
+              <rect x="118" y="12" width="90" height="26" rx="3" fill="#C82323" />
+              <text x="163" y="28.5" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="8" font-weight="800">MULE LAYERS</text>
+              <line x1="208" y1="25" x2="236" y2="25" stroke="#C82323" stroke-width="3" />
+              <polygon points="234,19 244,25 234,31" fill="#C82323" />
+              <rect x="246" y="12" width="70" height="26" rx="3" fill="#000000" />
+              <text x="281" y="28.5" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700">MOVED OUT</text>
+            </svg>
+            <p class="text-xs text-black/85 leading-relaxed">
+              Lands in the recipient's account instantly and can be moved out in seconds.
+            </p>
+          </div>
+        </div>
       </div>
 
-      <div id="methodology-stills-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+      <!-- 5-Step Editorial Infographic Cards (Verbatim PDF Content + Inline SVG Icons) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Point 1 -->
+        <article class="rounded-lg bg-white border-2 border-black border-l-4 border-l-crimson-600 p-5 flex gap-4 items-start">
+          <div class="shrink-0 w-14 h-14 rounded bg-black flex items-center justify-center p-2">
+            <svg viewBox="0 0 64 64" class="w-full h-full" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+              <rect x="16" y="6" width="32" height="52" rx="4" fill="none" stroke="#FFFFFF" stroke-width="3" />
+              <circle cx="32" cy="48" r="2.5" fill="#FFFFFF" />
+              <rect x="21" y="24" width="22" height="14" rx="2" fill="#C82323" />
+              <circle cx="48" cy="18" r="10" fill="#FFFFFF" stroke="#000000" stroke-width="2" />
+              <line x1="48" y1="18" x2="48" y2="12" stroke="#000000" stroke-width="2.5" stroke-linecap="round" />
+              <line x1="48" y1="18" x2="53" y2="20" stroke="#C82323" stroke-width="2.5" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div class="space-y-2 min-w-0">
+            <div class="font-mono text-[11px] font-extrabold uppercase text-crimson-600">STEP 01</div>
+            <h3 class="text-base sm:text-lg font-black text-black leading-snug">
+              1. Take time before tap 'confirm'
+            </h3>
+            <p class="text-xs sm:text-[13.5px] text-black/90 leading-relaxed">
+              If we use IBG transfer to transfer the money, transfer will be processed by batch (12 PM and 4 PM), giving opportunity for bank to stop the transaction if the scam was detected halfway. However, today, we use instant transfer more. Therefore, always take time before tapping 'confirm'. Make sure all the details are correct and the transaction that will be done is legitimate because once the transaction is approved, the money lands in the recipient's account instantly and can be moved out in seconds.
+            </p>
+            <div class="flex flex-wrap gap-1.5 pt-1 font-mono text-[10px] font-extrabold uppercase">
+              <span class="px-2 py-0.5 rounded bg-black text-white">IBG: 12 PM &amp; 4 PM</span>
+              <span class="px-2 py-0.5 rounded bg-crimson-600 text-white">Instant: Seconds</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Point 2 -->
+        <article class="rounded-lg bg-white border-2 border-black border-l-4 border-l-crimson-600 p-5 flex gap-4 items-start">
+          <div class="shrink-0 w-14 h-14 rounded bg-black flex items-center justify-center p-2">
+            <svg viewBox="0 0 64 64" class="w-full h-full" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+              <rect x="8" y="16" width="48" height="32" rx="4" fill="none" stroke="#FFFFFF" stroke-width="3" />
+              <rect x="8" y="24" width="48" height="8" fill="#FFFFFF" />
+              <line x1="14" y1="40" x2="28" y2="40" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" />
+              <circle cx="32" cy="32" r="22" fill="none" stroke="#C82323" stroke-width="4" />
+              <line x1="16" y1="48" x2="48" y2="16" stroke="#C82323" stroke-width="4" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div class="space-y-2 min-w-0">
+            <div class="font-mono text-[11px] font-extrabold uppercase text-crimson-600">STEP 02</div>
+            <h3 class="text-base sm:text-lg font-black text-black leading-snug">
+              2. Never Lend, Rent, or Give Away Your Bank Account or ATM Card
+            </h3>
+            <p class="text-xs sm:text-[13.5px] text-black/90 leading-relaxed">
+              Syndicates recruit students, unemployed youths, or financially desperate individuals to be the account mule by offering a few hundred Ringgit for the bank account and ATM card. When police and banks trace the stolen money, the trail usually stops at the money mule, causing the mule to be arrested, charged in court, and blacklisted from opening a bank account while the actual syndicate walks away. Therefore, never let anyone use your bank account or debit card for any reason.
+            </p>
+            <div class="flex flex-wrap gap-1.5 pt-1 font-mono text-[10px] font-extrabold uppercase">
+              <span class="px-2 py-0.5 rounded bg-black text-white">Arrested</span>
+              <span class="px-2 py-0.5 rounded bg-black text-white">Charged in Court</span>
+              <span class="px-2 py-0.5 rounded bg-crimson-600 text-white">Blacklisted</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Point 3 -->
+        <article class="rounded-lg bg-white border-2 border-black border-l-4 border-l-crimson-600 p-5 flex gap-4 items-start">
+          <div class="shrink-0 w-14 h-14 rounded bg-black flex items-center justify-center p-2">
+            <svg viewBox="0 0 64 64" class="w-full h-full" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+              <rect x="8" y="18" width="44" height="30" rx="4" fill="none" stroke="#FFFFFF" stroke-width="3" />
+              <path d="M36 28 H54 V38 H36 A5 5 0 0 1 36 28 Z" fill="#C82323" stroke="#FFFFFF" stroke-width="2" />
+              <circle cx="40" cy="33" r="2" fill="#FFFFFF" />
+              <circle cx="22" cy="33" r="6" fill="none" stroke="#FFFFFF" stroke-width="2.5" />
+              <line x1="16" y1="39" x2="28" y2="27" stroke="#C82323" stroke-width="3" />
+            </svg>
+          </div>
+          <div class="space-y-2 min-w-0">
+            <div class="font-mono text-[11px] font-extrabold uppercase text-crimson-600">STEP 03</div>
+            <h3 class="text-base sm:text-lg font-black text-black leading-snug">
+              3. Be cautious of Unregulated Cryptocurrency and E-Wallets Transfers
+            </h3>
+            <p class="text-xs sm:text-[13.5px] text-black/90 leading-relaxed">
+              Investigators explained that syndicates move stolen money out of the bank account into e-wallet and cryptocurrency wallets because opening certain current cryptocurrency accounts requires no identity card or facial verification. This makes the process of tracing hard. Therefore, be extremely cautious of any person, investment opportunity, or transaction that asks you to transfer money via e-wallet or cryptocurrency.
+            </p>
+            <div class="flex flex-wrap gap-1.5 pt-1 font-mono text-[10px] font-extrabold uppercase">
+              <span class="px-2 py-0.5 rounded bg-crimson-600 text-white">No Identity Card</span>
+              <span class="px-2 py-0.5 rounded bg-crimson-600 text-white">No Facial Verification</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Point 4 -->
+        <article class="rounded-lg bg-white border-2 border-black border-l-4 border-l-crimson-600 p-5 flex gap-4 items-start">
+          <div class="shrink-0 w-14 h-14 rounded bg-black flex items-center justify-center p-2">
+            <svg viewBox="0 0 64 64" class="w-full h-full" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+              <polygon points="32,8 56,50 8,50" fill="none" stroke="#C82323" stroke-width="3.5" stroke-linejoin="round" />
+              <line x1="32" y1="22" x2="32" y2="36" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" />
+              <circle cx="32" cy="43" r="2.5" fill="#FFFFFF" />
+            </svg>
+          </div>
+          <div class="space-y-2 min-w-0">
+            <div class="font-mono text-[11px] font-extrabold uppercase text-crimson-600">STEP 04</div>
+            <h3 class="text-base sm:text-lg font-black text-black leading-snug">
+              4. Act Immediately If You Realize You Have Been Scammed
+            </h3>
+            <p class="text-xs sm:text-[13.5px] text-black/90 leading-relaxed">
+              Remember that syndicates transfer stolen money through layers of mule accounts within seconds, and the process of tracing the money can take up to 14 days if the transfer happens using cross-bank withdrawal. Therefore, report the scam immediately to the NSRC hotline right after you realise you have been scammed so that authorities still have a chance to freeze the money before it is layered out.
+            </p>
+            <div class="flex flex-wrap gap-1.5 pt-1 font-mono text-[10px] font-extrabold uppercase">
+              <span class="px-2 py-0.5 rounded bg-black text-white">Up to 14 Days Cross-Bank</span>
+              <span class="px-2 py-0.5 rounded bg-crimson-600 text-white">NSRC Hotline</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Point 5 (Full Width with Visual Reality Stat Strip strictly from PDF 4) -->
+        <article class="md:col-span-2 rounded-lg bg-white border-2 border-black border-t-4 border-t-crimson-600 p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row gap-4 items-start">
+            <div class="shrink-0 w-14 h-14 rounded bg-black flex items-center justify-center p-2">
+              <svg viewBox="0 0 64 64" class="w-full h-full" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                <rect x="10" y="10" width="32" height="44" rx="2" fill="none" stroke="#FFFFFF" stroke-width="3" />
+                <line x1="17" y1="22" x2="35" y2="22" stroke="#FFFFFF" stroke-width="2.5" />
+                <line x1="17" y1="30" x2="35" y2="30" stroke="#C82323" stroke-width="2.5" />
+                <line x1="17" y1="38" x2="29" y2="38" stroke="#FFFFFF" stroke-width="2.5" />
+                <circle cx="46" cy="44" r="11" fill="#C82323" stroke="#000000" stroke-width="2" />
+                <line x1="46" y1="44" x2="46" y2="38" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" />
+                <line x1="46" y1="44" x2="51" y2="46" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" />
+              </svg>
+            </div>
+            <div class="space-y-2 min-w-0">
+              <div class="font-mono text-[11px] font-extrabold uppercase text-crimson-600">STEP 05</div>
+              <h3 class="text-base sm:text-xl font-black text-black leading-snug">
+                5. Know the reality of Investigation Timeline
+              </h3>
+              <p class="text-xs sm:text-sm text-black/90 leading-relaxed">
+                After all, the whole investigation process takes a lot of time, and police need an estimated one to two months to obtain the bank records. In Selangor itself, 20 investigating officers handle around 30 commercial crime reports a day. Even if they manage to trace the money flow, police cannot return the money directly. It must go through a complete investigation paper and a formal court order. Therefore, prevention before transferring is the best solution so far.
+              </p>
+            </div>
+          </div>
+
+          <!-- Infographic Key Timeline Strip (Numbers Strictly from PDF 4) -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
+            <div class="rounded bg-black text-white p-3.5 text-center space-y-0.5">
+              <div class="font-mono text-lg sm:text-xl font-black text-crimson-600">1 to 2 months</div>
+              <div class="text-[11px] font-semibold text-white/90">To obtain bank records</div>
+            </div>
+            <div class="rounded bg-black text-white p-3.5 text-center space-y-0.5">
+              <div class="font-mono text-lg sm:text-xl font-black text-white">20 officers</div>
+              <div class="text-[11px] font-semibold text-white/90">Investigating officers in Selangor</div>
+            </div>
+            <div class="rounded bg-black text-white p-3.5 text-center space-y-0.5">
+              <div class="font-mono text-lg sm:text-xl font-black text-crimson-600">~30 / day</div>
+              <div class="text-[11px] font-semibold text-white/90">Commercial crime reports</div>
+            </div>
+            <div class="rounded bg-black text-white p-3.5 text-center space-y-0.5">
+              <div class="font-mono text-lg sm:text-xl font-black text-white">Court order</div>
+              <div class="text-[11px] font-semibold text-white/90">With complete investigation paper</div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Bottom Infographic Takeaway Bar -->
+      <div class="rounded bg-black text-white border-l-4 border-l-crimson-600 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <p class="text-xs sm:text-sm font-bold text-white leading-relaxed">
+          Therefore, prevention before transferring is the best solution so far.
+        </p>
+        <a href="#trace-lab" class="shrink-0 inline-flex items-center justify-center px-4 py-2 rounded bg-crimson-600 hover:bg-crimson-700 text-white font-mono text-xs font-extrabold uppercase transition">
+          Try the Interactive Game ↓
+        </a>
+      </div>
     </section>
 
     <!-- ===================================================================
-         SECTION 5: INTERACTIVE SIMULATION (Placed After Perspectives)
+         SECTION 5: INTERACTIVE GAME (Strictly aligned with PDF 4)
          =================================================================== -->
     <section id="trace-lab" class="pt-10 border-t border-black/20 space-y-6">
       <div class="space-y-2">
         <div class="font-mono text-xs font-extrabold uppercase tracking-wider text-crimson-600">
-          06 // INTERACTIVE SIMULATION
+          06 // INTERACTIVE GAME
         </div>
         <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-black">
-          Milliseconds Transfer Trace
+          What can we do to overcome scam?
         </h2>
-      </div>
-
-      <!-- Underlying Grim Story Paragraphs Before Interactive Module -->
-      <div class="max-w-3xl space-y-3.5 text-sm sm:text-[15px] text-black/90 leading-relaxed">
-        <p>
-          Behind every police report is a grim human toll: Puan Siti Nur Aisyah Sokri lost RM2,100 in staggered loan fees while her child was warded in hospital, Encik Mohammad Noor Rabbani Ahmad waited an entire year before a detained mule reimbursed his RM1,700 out of pocket, and Encik Harith absorbed RM8,000 to RM10,000 in unrecovered QR restock losses after receiving a single decoy shirt.
-        </p>
-        <p>
-          According to Shah Alam Commercial Crime Investigation Officer Inspektor Aiman Izzuddin Aidi and our interviewed Bank Fraud Representative, instant QR and real-time transfers settle by the millisecond rather than in scheduled clearing batches. Syndicates immediately fracture stolen funds across multiple layers of mule accounts, cash out through cross-bank ATMs that take up to 14 days to trace formally, or convert Ringgit into untraceable cryptocurrency.
-        </p>
-        <p>
-          Experience that silent race below: initiate a simulated <strong>RM10,000</strong> instant transfer and see how narrow the window is before the money disappears beyond unilateral bank reversal.
+        <p class="text-sm sm:text-[15px] text-black/85 leading-relaxed max-w-3xl">
+          Test both realities explained in the article below: compare how an IBG batch transfer (12 PM and 4 PM) differs from an instant transfer or QR transfer, then answer the 5-question check based directly on the five steps above.
         </p>
       </div>
 
-      <!-- Interactive Millisecond Simulation Module -->
+      <!-- Game Part 1: IBG Batch vs Instant Transfer / QR Simulation -->
       <div class="rounded-lg bg-white border-2 border-black p-5 sm:p-7 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-black/20">
-          <div class="flex items-center gap-2.5">
-            <span id="sim-status-dot" class="w-3 h-3 rounded-full bg-crimson-600"></span>
-            <span id="sim-status-text" class="text-xs sm:text-sm font-bold text-black">
-              STANDBY // Ready to trace an instant RM10,000 transfer.
-            </span>
+          <div class="space-y-1">
+            <div class="font-mono text-[11px] font-extrabold uppercase text-crimson-600">PART 1 // TRANSFER BUFFER SIMULATION</div>
+            <h3 class="text-lg sm:text-xl font-black text-black">IBG Transfer (12 PM &amp; 4 PM) vs Instant Transfer / QR</h3>
           </div>
-          <div class="flex items-center gap-3">
-            <span id="sim-best-badge" class="hidden font-mono text-xs font-extrabold text-crimson-600 bg-white border border-black px-2.5 py-1 rounded">
-              BEST: <span id="sim-best-ms">-- ms</span>
-            </span>
-            <span id="sim-ms-display" class="font-mono text-2xl sm:text-3xl font-black text-crimson-600 tabular-nums">
-              0 ms
-            </span>
+          <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Transfer method switcher">
+            <button id="sim-mode-ibg" role="tab" aria-selected="false" onclick="setSimMode('ibg')"
+              class="px-3 py-1.5 rounded font-mono text-[11px] font-extrabold uppercase border transition bg-white text-black border-black/30 hover:border-black">
+              IBG (12 PM &amp; 4 PM)
+            </button>
+            <button id="sim-mode-instant" role="tab" aria-selected="true" onclick="setSimMode('instant')"
+              class="px-3 py-1.5 rounded font-mono text-[11px] font-extrabold uppercase border transition bg-crimson-600 text-white border-crimson-600">
+              Instant / QR
+            </button>
           </div>
         </div>
 
-        <!-- 4-Stage Transfer Hop Pipeline -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span id="sim-status-dot" class="w-3 h-3 rounded-full bg-crimson-600 shrink-0"></span>
+            <span id="sim-status-text" class="text-xs sm:text-sm font-bold text-black">
+              STANDBY // Choose a transfer method and press Start.
+            </span>
+          </div>
+          <span id="sim-ms-display" class="font-mono text-2xl sm:text-3xl font-black text-crimson-600 tabular-nums">
+            0.00 s
+          </span>
+        </div>
+
+        <!-- 4-Stage Pipeline (Matches PDF 4 wording) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="sim-nodes">
           <div data-node="1" class="sim-node rounded border border-black/30 bg-white p-3.5 transition-all">
-            <div class="flex justify-between font-mono text-[10px] font-bold text-black/70">
-              <span>STEP 01</span>
-              <span>0 ms</span>
-            </div>
-            <div class="font-extrabold text-sm text-black mt-1">Victim Account</div>
-            <div class="text-xs text-black/75 mt-0.5">RM10,000 sent via Instant QR</div>
+            <div class="sim-node-meta font-mono text-[10px] font-bold text-black/70">STEP 01</div>
+            <div class="sim-node-title font-extrabold text-sm text-black mt-1">Tap 'confirm'</div>
+            <div class="sim-node-desc text-xs text-black/75 mt-0.5">Transaction approved by user</div>
           </div>
 
           <div data-node="2" class="sim-node rounded border border-black/30 bg-white p-3.5 transition-all">
-            <div class="flex justify-between font-mono text-[10px] font-bold text-black/70">
-              <span>STEP 02</span>
-              <span>180 ms</span>
-            </div>
-            <div class="font-extrabold text-sm text-black mt-1">Mule Account #1</div>
-            <div class="text-xs text-black/75 mt-0.5">Funds land instantaneously</div>
+            <div id="sim-node2-meta" class="sim-node-meta font-mono text-[10px] font-bold text-black/70">STEP 02</div>
+            <div id="sim-node2-title" class="sim-node-title font-extrabold text-sm text-black mt-1">Money mule account</div>
+            <div id="sim-node2-desc" class="sim-node-desc text-xs text-black/75 mt-0.5">Money lands instantly</div>
           </div>
 
           <div data-node="3" class="sim-node rounded border border-black/30 bg-white p-3.5 transition-all">
-            <div class="flex justify-between font-mono text-[10px] font-bold text-black/70">
-              <span>STEP 03</span>
-              <span>380 ms</span>
-            </div>
-            <div class="font-extrabold text-sm text-black mt-1">Mule Layer #2</div>
-            <div class="text-xs text-black/75 mt-0.5">Split across multiple accounts</div>
+            <div id="sim-node3-meta" class="sim-node-meta font-mono text-[10px] font-bold text-black/70">STEP 03</div>
+            <div id="sim-node3-title" class="sim-node-title font-extrabold text-sm text-black mt-1">Multiple mule layers</div>
+            <div id="sim-node3-desc" class="sim-node-desc text-xs text-black/75 mt-0.5">Moved out in seconds</div>
           </div>
 
           <div data-node="4" class="sim-node rounded border border-black/30 bg-white p-3.5 transition-all">
-            <div class="flex justify-between font-mono text-[10px] font-bold text-black/70">
-              <span>STEP 04</span>
-              <span>680 ms</span>
-            </div>
-            <div class="font-extrabold text-sm text-black mt-1">Cashed Out</div>
-            <div class="text-xs text-black/75 mt-0.5">Beyond unilateral bank reversal</div>
+            <div id="sim-node4-meta" class="sim-node-meta font-mono text-[10px] font-bold text-black/70">STEP 04</div>
+            <div id="sim-node4-title" class="sim-node-title font-extrabold text-sm text-black mt-1">E-wallet, crypto or ATM</div>
+            <div id="sim-node4-desc" class="sim-node-desc text-xs text-black/75 mt-0.5">Cross-bank trace up to 14 days</div>
           </div>
         </div>
 
@@ -472,15 +680,15 @@
           <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
             <button id="sim-start-btn" onclick="startTransferSim()"
               class="w-full sm:w-auto px-5 py-3 rounded bg-crimson-600 hover:bg-crimson-700 text-white font-bold text-xs sm:text-sm transition">
-              Initiate RM10,000 Transfer →
+              Start Instant / QR Transfer →
             </button>
             <button id="sim-freeze-btn" onclick="triggerKillSwitch()" disabled
               class="hidden w-full sm:w-auto px-6 py-3 rounded bg-black hover:bg-black/90 text-white font-black text-xs sm:text-sm border-2 border-crimson-600 animate-pulse transition">
-              FREEZE TRANSFER NOW!
+              REPORT TO NSRC HOTLINE!
             </button>
           </div>
-          <span class="text-xs font-mono text-black/75">
-            Field Reality: Most victims realise 30+ minutes later.
+          <span id="sim-mode-hint" class="text-xs font-mono text-black/75">
+            Instant transfer / QR: moves out in seconds.
           </span>
         </div>
 
@@ -489,6 +697,21 @@
           <div id="sim-result-title" class="font-black text-sm uppercase"></div>
           <p id="sim-result-desc" class="text-xs sm:text-sm mt-1 leading-relaxed"></p>
         </div>
+      </div>
+
+      <!-- Game Part 2: 5-Question Decision Check (Strictly from PDF 4 Points 1-5) -->
+      <div class="rounded-lg bg-white border-2 border-black p-5 sm:p-7 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-black/20">
+          <div class="space-y-1">
+            <div class="font-mono text-[11px] font-extrabold uppercase text-crimson-600">PART 2 // 5-STEP DECISION GAME</div>
+            <h3 class="text-lg sm:text-xl font-black text-black">Can You Follow All 5 Steps?</h3>
+          </div>
+          <div class="font-mono text-xs font-extrabold px-3 py-1.5 rounded bg-black text-white">
+            SCORE: <span id="quiz-score-val">0 / 5</span>
+          </div>
+        </div>
+
+        <div id="overcome-quiz-container" class="space-y-5"></div>
       </div>
     </section>
 
@@ -515,855 +738,103 @@
        ===================================================================== -->
   <script>
     /* ---------------------------------------------------------------------
-       1. RECOGNIZABLE RINGGIT MALAYSIA BANKNOTE SVG GENERATOR (3-Colour Pure)
-       --------------------------------------------------------------------- */
-    function createWalkingRinggitSVG(uid) {
-      return `
-        <svg width="136" height="92" viewBox="0 0 136 92" xmlns="http://www.w3.org/2000/svg" class="roam-bill-bob">
-          <!-- Red Ground Shadow Swoosh -->
-          <path d="M22 82 Q68 89 114 80 Q82 85 32 84 Z" fill="#C82323" stroke="#000000" stroke-width="1" />
-
-          <!-- Walking Legs -->
-          <g class="roam-leg-l">
-            <path d="M55 57 L48 76 L38 78" fill="none" stroke="#000000" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
-            <ellipse cx="38" cy="78.5" rx="6.5" ry="3" fill="#C82323" stroke="#000000" stroke-width="1.3" />
-          </g>
-          <g class="roam-leg-r">
-            <path d="M81 57 L88 76 L98 78" fill="none" stroke="#000000" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
-            <ellipse cx="98" cy="78.5" rx="6.5" ry="3" fill="#C82323" stroke="#000000" stroke-width="1.3" />
-          </g>
-
-          <!-- Walking Arms -->
-          <g class="roam-arm-l">
-            <path d="M16 34 Q5 40 7 50" fill="none" stroke="#000000" stroke-width="2.8" stroke-linecap="round" />
-            <circle cx="7" cy="50.5" r="3" fill="#FFFFFF" stroke="#000000" stroke-width="1.3" />
-          </g>
-          <g class="roam-arm-r">
-            <path d="M120 34 Q131 40 129 50" fill="none" stroke="#000000" stroke-width="2.8" stroke-linecap="round" />
-            <circle cx="129" cy="50.5" r="3" fill="#FFFFFF" stroke="#000000" stroke-width="1.3" />
-          </g>
-
-          <!-- Ringgit Malaysia Banknote Frame -->
-          <rect x="15" y="6" width="106" height="54" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="1.8" />
-          <rect x="18" y="9" width="100" height="48" rx="2.5" fill="#C82323" />
-
-          <!-- Left White Watermark Panel -->
-          <rect x="20" y="11" width="24" height="44" rx="2" fill="#FFFFFF" />
-          <!-- Security Thread -->
-          <line x1="47" y1="9" x2="47" y2="57" stroke="#FFFFFF" stroke-width="1.2" stroke-dasharray="3 1.5" />
-
-          <!-- Clear "RINGGIT MALAYSIA" & "BANK NEGARA MALAYSIA" Labels -->
-          <text x="51" y="15.5" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="900" font-size="4.8" letter-spacing="0.2">BANK NEGARA MALAYSIA</text>
-          <text x="51" y="21" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="900" font-size="5.6" letter-spacing="0.3">RINGGIT MALAYSIA</text>
-
-          <!-- Bunga Raya (5-Petal Malaysian Hibiscus) -->
-          <g transform="translate(62, 38)">
-            <circle cx="0" cy="-5.5" r="4.5" fill="#FFFFFF" stroke="#000000" stroke-width="0.7" />
-            <circle cx="5.2" cy="-1.7" r="4.5" fill="#FFFFFF" stroke="#000000" stroke-width="0.7" />
-            <circle cx="3.2" cy="4.4" r="4.5" fill="#FFFFFF" stroke="#000000" stroke-width="0.7" />
-            <circle cx="-3.2" cy="4.4" r="4.5" fill="#FFFFFF" stroke="#000000" stroke-width="0.7" />
-            <circle cx="-5.2" cy="-1.7" r="4.5" fill="#FFFFFF" stroke="#000000" stroke-width="0.7" />
-            <circle cx="0" cy="0" r="2.5" fill="#C82323" />
-          </g>
-
-          <!-- Portrait with Tengkolok Diraja -->
-          <g transform="translate(97, 36)">
-            <path d="M-14 19 C-14 9, 14 9, 14 19 Z" fill="#000000" stroke="#FFFFFF" stroke-width="0.8" />
-            <ellipse cx="0" cy="2" rx="6.5" ry="7.8" fill="#FFFFFF" stroke="#000000" stroke-width="1" />
-            <path d="M-8 -3 L-5 -11 L0 -8 L6 -12.5 L8.5 -3 Q0 -1 -8 -3 Z" fill="#000000" stroke="#FFFFFF" stroke-width="0.8" />
-          </g>
-
-          <!-- Unmistakable "RM10" & Denomination Numerals -->
-          <text x="32" y="24" text-anchor="middle" fill="#C82323" font-family="Inter, sans-serif" font-weight="900" font-size="11.5">RM10</text>
-          <text x="32" y="34" text-anchor="middle" fill="#000000" font-family="JetBrains Mono, monospace" font-weight="800" font-size="4.4">RINGGIT</text>
-          <text x="114" y="20" text-anchor="end" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="900" font-size="11">10</text>
-          <text x="22" y="53" fill="#000000" font-family="JetBrains Mono, monospace" font-weight="800" font-size="4.5">BNM 1094827</text>
-        </svg>
-      `;
-    }
-
-    /* ---------------------------------------------------------------------
-       2. COMPLETE INVESTIGATIVE DATA (Standardized Names: Puan / Encik)
-       --------------------------------------------------------------------- */
-    const ARTICLES = [
-      {
-        id: 'art-main',
-        tabLabel: 'Report 01',
-        source: 'JEJAK WANG LESAP // LEAD INVESTIGATION',
-        date: 'INVESTIGATIVE REPORT • 7 MIN READ',
-        title: 'RM250 Million Lost, Only 2.66% Returned: Can Scam Victims Get Their Money Back?',
-        excerpt: 'When a person gets scammed, the first question is always how to get their money back. Parliamentary figures and PDRM commercial crime data reveal why recovery remains the exception.',
-        crimeCategories: [
-          {
-            name: '1. Telecommunication Crime',
-            cases: '10,346 (2023) → 14,684 (2024) → 28,388 (2025)',
-            losses: 'RM352.94M (2023) → RM497.12M (2024) → RM802.47M (2025)',
-            note: 'Highest total case volume across all six online fraud categories.'
-          },
-          {
-            name: '2. E-Finance Crime',
-            cases: '2,092 (2023) → 1,812 (2024) → 5,159 (2025)',
-            losses: 'RM105.09M (2023) → RM65.51M (2024) → RM458.79M (2025)',
-            note: 'Nearly tripled in case count in 2025 alongside sharp financial surges.'
-          },
-          {
-            name: '3. Love Scams',
-            cases: '935 (2023) → 770 (2024) → 1,021 (2025)',
-            losses: 'RM43.92M (2023) → RM45.87M (2024) → RM47.44M (2025)',
-            note: 'Lowest case count, yet persistent annual financial losses.'
-          },
-          {
-            name: '4. E-Commerce Crime',
-            cases: '11,473 (2023) → 7,662 (2024) → 13,979 (2025)',
-            losses: 'RM204.00M (2023) → RM70.84M (2024) → RM129.76M (2025)',
-            note: 'Second most common online scam by reported case count.'
-          },
-          {
-            name: '5. Non-Existent Loans',
-            cases: '4,263 (2023) → 4,103 (2024) → 8,054 (2025)',
-            losses: 'RM40.73M (2023) → RM46.23M (2024) → RM66.57M (2025)',
-            note: 'Nearly doubled in 2025, often targeting entrepreneurs facing arrears.'
-          },
-          {
-            name: '6. Non-Existent Investments',
-            cases: '5,386 (2023) → 6,337 (2024) → 9,603 (2025)',
-            losses: 'RM472.16M (2023) → RM848.63M (2024) → RM1.47B (2025)',
-            note: 'Highest total financial damage of any online crime category in Malaysia.'
-          }
-        ],
-        sections: [
-          {
-            heading: 'The Scale of Online Fraud in Malaysia (2023–2026)',
-            paragraphs: [
-              'When a person gets scammed, the first question that comes to mind is always how to get their money back—and the advice from authorities is consistently to report it immediately.',
-              'According to the Royal Malaysia Police (PDRM), overall online fraud in Malaysia surged between 2023 and 2025, with total reported cases nearly doubling from 34,495 in 2023 and 35,368 in 2024 to 66,204 in 2025. Financial losses rose correspondingly from RM1.22 billion in 2023 and RM1.57 billion in 2024 to RM2.97 billion in 2025.',
-              'According to a written parliamentary reply by the Ministry of Home Affairs, out of RM250.35 million in scam losses reported between January and August 2026, only 3.65% (RM9.14 million) was successfully frozen and just 2.66% (RM6.67 million) was returned to victims.'
-            ],
-            showCategories: true
-          },
-          {
-            heading: 'Where Does the Money Go After Transferring to a Scammer?',
-            paragraphs: [
-              'The moment a scam victim taps confirm on a mobile banking app, a silent race begins. While the victim is still waiting for the seller or officer to reply, stolen money is already moving through an underground financial pipeline engineered to make unilateral reversal nearly impossible.',
-              'The first stop for stolen money is almost always a rented money mule account—often owned by a student, unemployed youth, or individual promised a few hundred Ringgit by an acquaintance. Many assume banks can simply hold an outgoing transfer upon notification, yet real-time payment rails have erased historical clearing buffers.'
-            ],
-            quotes: [
-              {
-                text: '“A decade ago, interbank transfers moved via Interbank GIRO (IBG) in twice-daily batches at 12 PM and 4 PM, giving banks a crucial window to intercept fraudulent payments before funds left the sending account. When you transfer to an account using instant transfer or QR transfer, the money goes in immediately—so how do banks block it?”',
-                attribution: 'BANK FRAUD REPRESENTATIVE // FINANCIAL INSTITUTION'
-              }
-            ],
-            afterQuoteParagraphs: [
-              'Stolen money rarely sits in the first mule account for more than a few seconds. According to Shah Alam Commercial Crime Investigation Officer, Inspektor Aiman Izzuddin Aidi, syndicates immediately fracture stolen funds across multiple layers of mule accounts to obscure the money trail.'
-            ],
-            secondQuotes: [
-              {
-                text: '“Just like how fast we open a banking app and make a transfer in a few seconds, that’s how scammers operate. Once the money lands, it would not stay in that account—they transfer it through layer after layer.”',
-                attribution: 'INSPEKTOR AIMAN IZZUDDIN AIDI // SHAH ALAM COMMERCIAL CRIME INVESTIGATION OFFICER'
-              }
-            ],
-            closingParagraphs: [
-              'Syndicates also deploy tactical bottlenecks to buy extra time—including withdrawing cash via cross-bank ATMs. For example, a syndicate may use a Bank Rakyat debit card to withdraw cash at a Bank Simpanan Nasional (BSN) ATM. While internal bank withdrawals can be checked immediately, cross-bank ATM records require a formal interbank request that can take up to 14 days to obtain.',
-              'Another tactic is converting stolen Ringgit into cryptocurrency. According to Inspektor Aiman Izzuddin Aidi, this is the hardest trail to track because decentralized crypto wallets require no identity card (MyKad) or facial verification to open.',
-              'When police and banks trace the money flow, the trail typically stops at the first or second mule account holder. The money mule is arrested, blacklisted from opening new bank accounts, and charged in court—while the syndicate masterminds disappear with the stolen funds.'
-            ]
-          },
-          {
-            heading: 'How the Rare Few Actually Get Paid Back',
-            paragraphs: [
-              'Some victims do manage to recover their money. Based on interviews conducted for this investigation, recovery rarely comes from a unilateral banking reversal. Instead, restitution often happens outside the banking system—paid directly out of pocket by a tracked-down mule account holder seeking to avoid criminal prosecution.',
-              'Take the case of 29-year-old Encik Mohammad Noor Rabbani Ahmad, who lost RM1,700 after clicking a Facebook Marketplace listing for a RM300 secondhand Apple Watch that directed him to a Telegram channel filled with fabricated buyer reviews. Realising within 30 minutes that he had been scammed, he lodged a police report the very next day and handed over the recipient’s bank account number.'
-            ],
-            quotes: [
-              {
-                text: '“I had already accepted it, because I’d heard that most scam victims never get their money back.”',
-                attribution: 'ENCIK MOHAMMAD NOOR RABBANI AHMAD, 29 // SCAM VICTIM'
-              }
-            ],
-            afterQuoteParagraphs: [
-              'A year later, the investigating officer called with unexpected news: police had tracked down and detained the owner of the bank account used in the scam. Rather than face court charges, the account holder agreed to reimburse Encik Mohammad Noor Rabbani Ahmad in full on condition that he withdraw his police report.',
-              'Encik Mohammad Noor Rabbani Ahmad believes the account owner was a money mule who had rented out their bank account to the syndicate—meaning the refund came out of the mule’s own pocket, not from the syndicate masterminds or the bank.'
-            ]
-          }
-        ]
-      },
-      {
-        id: 'art-manipulation',
-        tabLabel: 'Report 02',
-        source: 'JEJAK WANG LESAP // FIELD ANALYSIS',
-        date: 'BEHAVIOURAL REPORT • 4 MIN READ',
-        title: 'Fake Reviews, Real Tears: Inside the Telegram & Loan-Fee Manipulation Playbook',
-        excerpt: 'Why ordinary entrepreneurs and careful online shoppers still get hooked when financial pressure collides with fabricated social proof.',
-        sections: [
-          {
-            heading: 'When Financial Pressure Meets Fabricated Trust',
-            paragraphs: [
-              'Scams rarely succeed through technical hacking alone—they succeed through emotion. Whether facing business arrears like Puan Siti Nur Aisyah Sokri or chasing a convincing RM300 gadget deal backed by hundreds of fake Telegram reviews like Encik Mohammad Noor Rabbani Ahmad, victims are deliberately pushed off protected platforms.',
-              'Once a buyer leaves an official escrow platform or hands over sensitive business documents such as SSM certificates and bank statements, leverage shifts entirely to the syndicate.',
-              'Even when rare persistence succeeds—such as Encik Mohammad Noor Rabbani Ahmad waiting nearly a full year for account-owner tracing or Puan Siti Nur Aisyah Sokri confronting her scammer directly—the emotional toll lasts far longer than the transaction.'
-            ]
-          }
-        ]
-      },
-      {
-        id: 'art-forensics',
-        tabLabel: 'Report 03',
-        source: 'JEJAK WANG LESAP // DIGITAL FORENSICS',
-        date: 'TECHNICAL BRIEF • 5 MIN READ',
-        title: 'Silent .APK Trojans & The Money Mule Blacklist That Follows You for Years',
-        excerpt: 'What really happens after you tap an unknown Android link—and why renting out your bank account destroys your financial record.',
-        sections: [
-          {
-            heading: 'Silent Malware and Permanent Banking Records',
-            paragraphs: [
-              'Many victims believe they would notice if their phone were hacked. Yet banking fraud specialists warn that modern Trojan .APK files are engineered for total silence: once installed from a WhatsApp or SMS link, nothing visibly opens—while the malware quietly intercepts OTPs and mirrors banking sessions.',
-              'Equally devastating is the rise of rented mule accounts. Lending an unused bank account to syndicates places the holder’s name directly onto the banking fraud portal, creating a permanent negative record across financial institutions alongside criminal liability.'
-            ]
-          }
-        ]
-      }
-    ];
-
-    const VICTIM_CASES = [
-      {
-        id: 'vic-siti',
-        name: 'Puan Siti Nur Aisyah Sokri, 31',
-        role: 'Online Children’s Clothing Entrepreneur',
-        scamType: 'Business Loan Fee Scam • Lost RM2,100',
-        brief: 'Paid RM2,100 in staggered fees for a promised RM90,000 business loan while facing bank, supplier, and PayLater arrears.',
-        quote: '“At that time I was looking for a loan for my business... the officer actually came to meet me and took my details, my SSM, and my bank statements.”',
-        outcome: 'Full RM2,100 recovered after confronting the scammer directly while her child was warded; still reported to bank.',
-        chronology: [
-          { step: 'PHASE 01 // FINANCIAL PRESSURE', detail: 'Puan Siti Nur Aisyah Sokri faced mounting bank, supplier, and PayLater arrears while running her online children’s clothing business.' },
-          { step: 'PHASE 02 // IN-PERSON GROOMING', detail: 'Met a claimed loan agency officer face-to-face and handed over sensitive documents including her SSM registration and bank statements.' },
-          { step: 'PHASE 03 // STAGGERED FEE DRAIN', detail: 'Transferred RM2,100 across staggered upfront processing payments in exchange for a promised RM90,000 business loan.' },
-          { step: 'PHASE 04 // CRISIS & CONFRONTATION', detail: 'Realised the deception during an intensely stressful period while her child was warded in hospital, and directly confronted the scammer.' },
-          { step: 'PHASE 05 // RARE RECOVERY & REPORT', detail: 'Managed to recover the full RM2,100—a rare exception—and still lodged a formal report with her bank.' }
-        ]
-      },
-      {
-        id: 'vic-rabbani',
-        name: 'Encik Mohammad Noor Rabbani Ahmad, 29',
-        role: 'Online Buyer',
-        scamType: 'Marketplace → Telegram Scam • Lost RM1,700',
-        brief: 'Started from a RM300 Apple Watch ad on FB Marketplace, trusted fake Telegram reviews, and lost RM1,700 across repeat payments.',
-        quote: '“I had already accepted it, because I’d heard that most scam victims never get their money back.”',
-        outcome: 'Reimbursed RM1,700 in full a year later out of the detained mule account owner’s own pocket.',
-        chronology: [
-          { step: 'PHASE 01 // THE RM300 BAIT', detail: 'Encik Mohammad Noor Rabbani Ahmad spotted a secondhand Apple Watch advertised for RM300 on Facebook Marketplace.' },
-          { step: 'PHASE 02 // OFF-PLATFORM REDIRECT', detail: 'Moved off Facebook onto a Telegram channel packed with fabricated buyer review screenshots to build false trust.' },
-          { step: 'PHASE 03 // REPEAT TRANSFERS', detail: 'Made repeat transfers totalling RM1,700 as the seller demanded additional payments.' },
-          { step: 'PHASE 04 // 30-MINUTE REALISATION', detail: 'Realised within 30 minutes that he had been scammed and lodged a PDRM report the very next day with the recipient’s bank account number.' },
-          { step: 'PHASE 05 // DIRECT MULE RESTITUTION', detail: 'A year later, police traced and detained the mule account owner, who paid Encik Mohammad Noor Rabbani Ahmad back in full out of their own pocket rather than face court charges.' }
-        ]
-      },
-      {
-        id: 'vic-harith',
-        name: 'Encik Harith',
-        role: 'Streetwear Reseller',
-        scamType: 'Instant QR Restock Scam • Lost RM8k–RM10k',
-        brief: 'Ordered RM8,000–RM10,000 in Supreme/Carhartt restocks via instant QR—received 1 Uniqlo flannel shirt and RM0 refund.',
-        quote: '“When I reported the QR transfer to Maybank, they explained an instant transfer cannot be frozen or reversed like a cheque.”',
-        outcome: 'RM0 recovered. Settled instant QR transfer could not be reversed by Maybank.',
-        chronology: [
-          { step: 'PHASE 01 // BULK RESTOCK ORDER', detail: 'Encik Harith arranged a bulk restock purchase of Supreme and Carhartt streetwear items valued between RM8,000 and RM10,000.' },
-          { step: 'PHASE 02 // INSTANT QR EXECUTION', detail: 'Paid via instant QR transfer, leaving zero clearing delay before funds settled in the seller’s account.' },
-          { step: 'PHASE 03 // DECOY PARCEL ARRIVAL', detail: 'Opened the courier parcel to find a single Uniqlo flannel shirt instead of the RM8,000–RM10,000 streetwear shipment.' },
-          { step: 'PHASE 04 // BANK REVERSAL BARRIER', detail: 'Reported the transaction to Maybank, where staff explained instant QR payments cannot be halted like cheques.' },
-          { step: 'PHASE 05 // UNRECOVERED LOSS', detail: 'Recovered RM0; after initial sadness and frustration, treated recurring RM5k–RM10k/month scam exposure as resell business risk.' }
-        ]
-      }
-    ];
-
-    const PERSPECTIVE_THEMES = [
-      {
-        id: 'awareness',
-        label: '1. Awareness',
-        victim: 'Victims initially felt hesitation (“too good to be true”), but arrears, persuasive impersonators, or fabricated Telegram reviews tipped doubt into belief.',
-        bank: 'Stresses recognising “too good to be true” pitches and silent Trojan .APK traps before any link is tapped.',
-        police: 'Urges public vigilance against spoofed links, credential sharing, and screening accounts via Semak Mule first.',
-        synthesis: 'All three perspectives agree: awareness BEFORE tapping Transfer is the decisive line of defence.'
-      },
-      {
-        id: 'prevention',
-        label: '2. Prevention',
-        victim: 'Red flags were often recognised only after staggered fees, repeat transfers, or opening bogus parcels.',
-        bank: 'Prioritises pre-scam prevention (“Without them clicking the link, the scammer will not be successful”) alongside banking Kill Switches.',
-        police: 'Promotes Semak Mule screening and refers fraudulent social media / Facebook ad accounts to MCMC.',
-        synthesis: 'Systemic Gap: Real-time transfers execute faster than human second-guessing.'
-      },
-      {
-        id: 'losses',
-        label: '3. Losses & Refunds',
-        victim: 'Puan Siti Nur Aisyah Sokri recovered RM2,100 via direct confrontation; Encik Mohammad Noor Rabbani Ahmad waited ~1 year for RM1,700; Encik Harith lost RM5k–RM10k/month with RM0 refund.',
-        bank: 'Rates full refunds as “very, very unlikely—if 10, maybe one or two” due to millisecond settlement and cash-outs.',
-        police: 'Reports under 10% recovery rate—including fewer than 10% of RM72 million lost in Selangor this year.',
-        synthesis: 'Hard Reality: Full recovery is a rare statistical exception, never a guarantee.'
-      },
-      {
-        id: 'reporting',
-        label: '4. Reporting',
-        victim: 'Encik Harith alerted Maybank; Encik Mohammad Noor Rabbani Ahmad lodged a PDRM report next day; Puan Siti Nur Aisyah Sokri reported to her bank even after confronting the scammer.',
-        bank: 'Directs victims to trigger banking Kill Switches and report immediately to block remaining mule funds.',
-        police: 'Logs reports into CCIS for Bukit Aman monitoring to freeze unwithdrawn balances.',
-        synthesis: 'Minutes matter—rapid reporting creates the only realistic shot at freezing leftover balances.'
-      },
-      {
-        id: 'investigation',
-        label: '5. Investigation',
-        victim: 'Multi-month uncertainty (up to ~1 year for Encik Mohammad Noor Rabbani Ahmad) waiting for account tracing outcomes.',
-        bank: 'Mule layering, instant withdrawals, and commingled balances across multiple victims block clean recovery.',
-        police: '~20 investigators on 24h shifts handle ~30 cases/day; e-wallets leave receipts, while crypto wallets resist tracing.',
-        synthesis: 'Bottleneck: High caseloads combined with millisecond layering and cross-platform anonymity.'
-      }
-    ];
-
-    const METHODOLOGY_STILLS = [
-      {
-        code: 'METHODOLOGY // STILL 01',
-        title: 'Semi-Structured Victim Interviews',
-        caption: 'In-depth qualitative interviews documenting transaction timelines, psychological triggers, and post-scam reporting experiences with Puan Siti Nur Aisyah Sokri, Encik Mohammad Noor Rabbani Ahmad, and Encik Harith.',
-        svg: `
-          <svg viewBox="0 0 320 180" class="w-full h-44 bg-black" xmlns="http://www.w3.org/2000/svg">
-            <rect width="320" height="180" fill="#000000" />
-            <rect x="14" y="14" width="292" height="152" fill="none" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="1" />
-            <circle cx="105" cy="76" r="22" fill="none" stroke="#FFFFFF" stroke-width="2" />
-            <path d="M72 138 C72 108, 138 108, 138 138" fill="none" stroke="#FFFFFF" stroke-width="2" />
-            <circle cx="215" cy="76" r="22" fill="none" stroke="#C82323" stroke-width="2" />
-            <path d="M182 138 C182 108, 248 108, 248 138" fill="none" stroke="#C82323" stroke-width="2" />
-            <line x1="148" y1="90" x2="172" y2="90" stroke="#C82323" stroke-width="2" />
-            <line x1="154" y1="82" x2="154" y2="98" stroke="#FFFFFF" stroke-width="2" />
-            <line x1="160" y1="78" x2="160" y2="102" stroke="#C82323" stroke-width="2" />
-            <line x1="166" y1="84" x2="166" y2="96" stroke="#FFFFFF" stroke-width="2" />
-            <text x="24" y="34" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700">PRIMARY INTERVIEW // 3 VICTIM CASES</text>
-            <text x="24" y="156" fill="#C82323" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700">QUALITATIVE TRANSCRIPT VERIFIED</text>
-          </svg>
-        `
-      },
-      {
-        code: 'METHODOLOGY // STILL 02',
-        title: 'Institutional & Enforcement Consultations',
-        caption: 'Structured consultations with a Bank Fraud Representative and Shah Alam Commercial Crime Investigation Officer Inspektor Aiman Izzuddin Aidi on millisecond clearing and mule layering.',
-        svg: `
-          <svg viewBox="0 0 320 180" class="w-full h-44 bg-black" xmlns="http://www.w3.org/2000/svg">
-            <rect width="320" height="180" fill="#000000" />
-            <rect x="14" y="14" width="292" height="152" fill="none" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="1" />
-            <rect x="52" y="58" width="84" height="72" fill="none" stroke="#FFFFFF" stroke-width="2" />
-            <polygon points="46,58 94,38 142,58" fill="none" stroke="#FFFFFF" stroke-width="2" />
-            <text x="94" y="98" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="800" font-size="11">BANK</text>
-            <path d="M160 88 L184 88" stroke="#C82323" stroke-width="2.5" />
-            <polygon points="184,83 194,88 184,93" fill="#C82323" />
-            <path d="M236 44 L274 58 L274 94 C274 116 236 132 236 132 C236 132 198 116 198 94 L198 58 Z" fill="none" stroke="#C82323" stroke-width="2" />
-            <text x="236" y="92" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="800" font-size="11">PDRM</text>
-            <text x="24" y="34" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700">INSTITUTIONAL TRIANGULATION</text>
-            <text x="24" y="156" fill="#C82323" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700">BANK FRAUD REP + INSPEKTOR AIMAN</text>
-          </svg>
-        `
-      },
-      {
-        code: 'METHODOLOGY // STILL 03',
-        title: 'Statutory Data & Transaction Verification',
-        caption: 'Cross-referencing PDRM commercial crime statistics (2023–2025), parliamentary written replies (2026), and victim transfer records to validate recovery percentages.',
-        svg: `
-          <svg viewBox="0 0 320 180" class="w-full h-44 bg-black" xmlns="http://www.w3.org/2000/svg">
-            <rect width="320" height="180" fill="#000000" />
-            <rect x="14" y="14" width="292" height="152" fill="none" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="1" />
-            <rect x="54" y="46" width="90" height="92" fill="none" stroke="#FFFFFF" stroke-width="2" />
-            <line x1="68" y1="66" x2="130" y2="66" stroke="#FFFFFF" stroke-width="2" />
-            <line x1="68" y1="82" x2="122" y2="82" stroke="#C82323" stroke-width="2" />
-            <line x1="68" y1="98" x2="128" y2="98" stroke="#FFFFFF" stroke-width="2" />
-            <line x1="68" y1="114" x2="110" y2="114" stroke="#FFFFFF" stroke-width="2" />
-            <rect x="176" y="96" width="20" height="42" fill="#FFFFFF" />
-            <rect x="206" y="76" width="20" height="62" fill="#FFFFFF" />
-            <rect x="236" y="48" width="20" height="90" fill="#C82323" />
-            <text x="24" y="34" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700">DOCUMENT &amp; DATA AUDIT</text>
-            <text x="24" y="156" fill="#C82323" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700">2023–2026 PDRM &amp; PARLIAMENT DATA</text>
-          </svg>
-        `
-      }
-    ];
-
-    /* ---------------------------------------------------------------------
-       3. STATE, POP-UP MODAL & RELIABLE NEW-TAB ARTICLE READER
-       --------------------------------------------------------------------- */
-    let activeThemeId = 'awareness';
-    let useAltEmbed = false;
-    let openedViaNewTabRoute = false;
-
-    function openContentModal(tag, title, bodyHtml) {
-      const modal = document.getElementById('content-modal');
-      const tagEl = document.getElementById('modal-tag');
-      const titleEl = document.getElementById('modal-title');
-      const bodyEl = document.getElementById('modal-body');
-      if (!modal || !bodyEl) return;
-
-      if (tagEl) tagEl.textContent = tag;
-      if (titleEl) titleEl.textContent = title;
-      bodyEl.innerHTML = bodyHtml;
-      modal.classList.remove('hidden');
-      document.body.classList.add('overflow-hidden');
-    }
-
-    function closeContentModal() {
-      const modal = document.getElementById('content-modal');
-      if (!modal) return;
-      modal.classList.add('hidden');
-      const reader = document.getElementById('article-reader-view');
-      if (!reader || reader.classList.contains('hidden')) {
-        document.body.classList.remove('overflow-hidden');
-      }
-    }
-
-    document.addEventListener('click', (e) => {
-      const modal = document.getElementById('content-modal');
-      if (modal && !modal.classList.contains('hidden') && e.target === modal.firstElementChild) {
-        closeContentModal();
-      }
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        closeContentModal();
-        closeFullPageReader();
-      }
-    });
-
-    function switchFeaturedServer() {
-      const iframe = document.getElementById('featured-yt-iframe');
-      if (!iframe) return;
-      useAltEmbed = !useAltEmbed;
-      iframe.src = useAltEmbed
-        ? 'https://www.youtube.com/embed/ds4suymQrZE?rel=0&playsinline=1'
-        : 'https://www.youtube-nocookie.com/embed/ds4suymQrZE?rel=0&modestbranding=1&playsinline=1';
-    }
-
-    /* ---------------------------------------------------------------------
-       4. HYBRID NEW-TAB & FULL-PAGE ARTICLE READER SYSTEM
-       - On GitHub Pages / real browser tabs: <a href="#article-..." target="_blank">
-         opens a genuine new browser tab directly to that article!
-       - Inside sandboxed iframes where new tabs are blocked: automatically
-         launches the full-page Article Reader cleanly so nothing ever breaks!
-       --------------------------------------------------------------------- */
-    function handleOpenArticle(event, articleId) {
-      closeContentModal();
-
-      const isTopWindow = (window.self === window.top);
-      const isHttp = (window.location.protocol === 'http:' || window.location.protocol === 'https:');
-
-      // If hosted on live HTTP/HTTPS (such as GitHub Pages), allow native <a target="_blank">
-      // to open a real new browser tab without popup-blocker interference!
-      if (isTopWindow && isHttp) {
-        return true;
-      }
-
-      // Otherwise (e.g., inside a sandboxed Preview iframe), prevent dead link and try window.open
-      if (event) event.preventDefault();
-
-      try {
-        const standaloneHtml = buildStandaloneArticleHTML(articleId);
-        const blob = new Blob([standaloneHtml], { type: 'text/html' });
-        const blobUrl = URL.createObjectURL(blob);
-        const win = window.open(blobUrl, '_blank');
-        if (win) {
-          return false;
-        }
-      } catch (err) {}
-
-      // Guaranteed fallback when sandbox blocks popups: open Full-Page Article Reader
-      openFullPageReader(articleId, false);
-      return false;
-    }
-
-    function openFullPageReader(articleId, fromNewTabHash = false) {
-      const art = ARTICLES.find(a => a.id === articleId) || ARTICLES[0];
-      const reader = document.getElementById('article-reader-view');
-      const mainWrapper = document.getElementById('main-site-wrapper');
-      const tabsEl = document.getElementById('reader-article-tabs');
-      const contentEl = document.getElementById('reader-article-content');
-      const closeTabBtn = document.getElementById('reader-close-tab-btn');
-      if (!reader || !tabsEl || !contentEl) return;
-
-      openedViaNewTabRoute = fromNewTabHash;
-      if (closeTabBtn) {
-        closeTabBtn.classList.toggle('hidden', !fromNewTabHash);
-      }
-      if (mainWrapper) {
-        mainWrapper.classList.add('hidden');
-      }
-
-      // Render top article switcher buttons
-      tabsEl.innerHTML = ARTICLES.map(item => {
-        const active = item.id === art.id;
-        return `
-          <button onclick="openFullPageReader('${item.id}', ${fromNewTabHash})"
-            class="px-3 py-1.5 rounded font-mono text-xs font-extrabold uppercase border transition ${
-              active
-                ? 'bg-crimson-600 text-white border-crimson-600'
-                : 'bg-white text-black border-black/30 hover:border-black'
-            }">
-            ${item.tabLabel}: ${item.title.slice(0, 32)}...
-          </button>
-        `;
-      }).join('');
-
-      const renderQuotes = (quotes) => (quotes || []).map(q => `
-        <blockquote class="my-6 pl-5 py-1 bg-white border-l-4 border-black">
-          <p class="text-base sm:text-lg font-bold italic text-black leading-relaxed">${q.text}</p>
-          <footer class="mt-2 font-mono text-[11px] font-extrabold uppercase text-crimson-600">${q.attribution}</footer>
-        </blockquote>
-      `).join('');
-
-      const categoriesHtml = (art.crimeCategories || []).length ? `
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-6">
-          ${art.crimeCategories.map(c => `
-            <div class="rounded bg-white border border-black border-t-4 border-t-crimson-600 p-4 space-y-1.5">
-              <div class="font-black text-sm sm:text-base text-black">${c.name}</div>
-              <div class="text-xs sm:text-[13px] text-black"><strong>Cases:</strong> ${c.cases}</div>
-              <div class="text-xs sm:text-[13px] text-black"><strong>Losses:</strong> ${c.losses}</div>
-              <div class="text-xs text-black/75 font-semibold pt-1">${c.note}</div>
-            </div>
-          `).join('')}
-        </div>
-      ` : '';
-
-      const sectionsHtml = art.sections.map(sec => `
-        <section class="space-y-4 pt-4">
-          <h2 class="text-xl sm:text-2xl font-black text-black border-l-4 border-crimson-600 pl-3.5 leading-snug">
-            ${sec.heading}
-          </h2>
-          ${(sec.paragraphs || []).map(p => `<p class="text-sm sm:text-base text-black leading-relaxed">${p}</p>`).join('')}
-          ${sec.showCategories ? categoriesHtml : ''}
-          ${renderQuotes(sec.quotes)}
-          ${(sec.afterQuoteParagraphs || []).map(p => `<p class="text-sm sm:text-base text-black leading-relaxed">${p}</p>`).join('')}
-          ${renderQuotes(sec.secondQuotes)}
-          ${(sec.closingParagraphs || []).map(p => `<p class="text-sm sm:text-base text-black leading-relaxed">${p}</p>`).join('')}
-        </section>
-      `).join('');
-
-      contentEl.innerHTML = `
-        <header class="space-y-3 pb-6 border-b-2 border-black">
-          <div class="font-mono text-xs font-extrabold uppercase text-crimson-600">
-            ${art.date} // ${art.source}
-          </div>
-          <h1 class="text-2xl sm:text-4xl font-black text-black leading-tight">
-            ${art.title}
-          </h1>
-          <p class="text-base sm:text-lg font-semibold text-black/85 leading-relaxed">
-            ${art.excerpt}
-          </p>
-        </header>
-
-        <div class="space-y-6">
-          ${sectionsHtml}
-        </div>
-
-        <div class="pt-8 mt-8 border-t border-black/20 flex flex-wrap items-center justify-between gap-3">
-          <button onclick="closeFullPageReader()"
-            class="px-5 py-2.5 rounded bg-black text-white hover:bg-black/90 font-mono text-xs font-extrabold uppercase transition">
-            ← Return to Main Report
-          </button>
-          <span class="font-mono text-xs font-bold text-black/70">JEJAK WANG LESAP // FULL ARTICLE</span>
-        </div>
-      `;
-
-      reader.classList.remove('hidden');
-      window.scrollTo(0, 0);
-    }
-
-    function closeFullPageReader() {
-      const reader = document.getElementById('article-reader-view');
-      const mainWrapper = document.getElementById('main-site-wrapper');
-      if (!reader) return;
-      reader.classList.add('hidden');
-      if (mainWrapper) mainWrapper.classList.remove('hidden');
-      document.body.classList.remove('overflow-hidden');
-      if (window.location.search.includes('article=') || (window.location.hash && window.location.hash.startsWith('#article-'))) {
-        history.replaceState(null, '', window.location.pathname);
-      }
-    }
-
-    function closeArticleTabOrReturn() {
-      try {
-        window.close();
-      } catch (e) {}
-      closeFullPageReader();
-    }
-
-    function buildStandaloneArticleHTML(articleId) {
-      const art = ARTICLES.find(a => a.id === articleId) || ARTICLES[0];
-      const renderQuotes = (quotes) => (quotes || []).map(q => `
-        <blockquote class="pullquote">
-          <p>${q.text}</p>
-          <cite>${q.attribution}</cite>
-        </blockquote>
-      `).join('');
-
-      const categoriesHtml = (art.crimeCategories || []).length ? `
-        <div class="cat-grid">
-          ${art.crimeCategories.map(c => `
-            <div class="cat-card">
-              <div class="cat-title">${c.name}</div>
-              <div class="cat-stat"><strong>Cases:</strong> ${c.cases}</div>
-              <div class="cat-stat"><strong>Losses:</strong> ${c.losses}</div>
-              <div class="cat-note">${c.note}</div>
-            </div>
-          `).join('')}
-        </div>
-      ` : '';
-
-      const bodyContentHtml = art.sections.map(sec => `
-        <section class="article-section">
-          <h2>${sec.heading}</h2>
-          ${(sec.paragraphs || []).map(p => `<p>${p}</p>`).join('')}
-          ${sec.showCategories ? categoriesHtml : ''}
-          ${renderQuotes(sec.quotes)}
-          ${(sec.afterQuoteParagraphs || []).map(p => `<p>${p}</p>`).join('')}
-          ${renderQuotes(sec.secondQuotes)}
-          ${(sec.closingParagraphs || []).map(p => `<p>${p}</p>`).join('')}
-        </section>
-      `).join('');
-
-      return `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${art.title} | JEJAK WANG LESAP</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
-  <style>
-    body { margin: 0; background: #FFFFFF; color: #000000; font-family: 'Inter', sans-serif; line-height: 1.75; }
-    .topbar { background: #000000; color: #FFFFFF; padding: 16px 24px; border-bottom: 2px solid #C82323; position: sticky; top: 0; z-index: 20; }
-    .topbar-inner { max-width: 800px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
-    .brand { font-weight: 900; text-transform: uppercase; font-size: 15px; }
-    .close-btn { background: #C82323; color: #FFFFFF; border: none; padding: 8px 14px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 800; cursor: pointer; }
-    main { max-width: 800px; margin: 0 auto; padding: 44px 24px 80px; }
-    .meta { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 800; color: #C82323; text-transform: uppercase; margin-bottom: 12px; }
-    h1 { font-size: clamp(26px, 5vw, 40px); font-weight: 900; line-height: 1.12; color: #000000; margin: 0 0 16px; }
-    .sub { font-size: 17px; font-weight: 600; color: #000000; line-height: 1.5; margin-bottom: 32px; padding-bottom: 20px; border-bottom: 2px solid #000000; }
-    .article-section { margin-bottom: 34px; }
-    h2 { font-size: clamp(20px, 3.2vw, 25px); font-weight: 900; color: #000000; margin: 30px 0 14px; line-height: 1.25; border-left: 4px solid #C82323; padding-left: 12px; }
-    p { font-size: 16px; color: #000000; margin-bottom: 16px; }
-    .pullquote { margin: 24px 0; padding: 6px 0 6px 18px; background: #FFFFFF; border-left: 3px solid #000000; }
-    .pullquote p { font-size: 16.5px; font-weight: 700; font-style: italic; color: #000000; margin: 0 0 8px; }
-    .pullquote cite { display: block; font-style: normal; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 800; color: #C82323; }
-    .cat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 22px 0 28px; }
-    .cat-card { background: #FFFFFF; border: 1px solid #000000; border-top: 4px solid #C82323; padding: 14px 16px; }
-    .cat-title { font-weight: 900; font-size: 15px; color: #000000; margin-bottom: 8px; }
-    .cat-stat { font-size: 13px; color: #000000; margin-bottom: 4px; }
-    .cat-note { font-size: 12px; color: #000000; opacity: 0.75; margin-top: 6px; font-weight: 600; }
-  </style>
-</head>
-<body>
-  <div class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">JEJAK WANG LESAP</div>
-      <button class="close-btn" onclick="window.close()">CLOSE TAB ✕</button>
-    </div>
-  </div>
-  <main>
-    <div class="meta">${art.date} // ${art.source}</div>
-    <h1>${art.title}</h1>
-    <div class="sub">${art.excerpt}</div>
-    ${bodyContentHtml}
-  </main>
-</body>
-</html>`;
-    }
-
-    function checkArticleHashRoute() {
-      const params = new URLSearchParams(window.location.search);
-      const queryArt = params.get('article');
-      const h = window.location.hash || '';
-      if (queryArt) {
-        openFullPageReader(queryArt, true);
-      } else if (h.startsWith('#article-')) {
-        const id = h.replace('#article-', '');
-        openFullPageReader(id, true);
-      }
-    }
-
-    /* ---------------------------------------------------------------------
-       5. RENDER ARTICLES, VICTIM DOSSIERS, PERSPECTIVES & METHODOLOGY
-       --------------------------------------------------------------------- */
-    function renderArticlesList() {
-      const list = document.getElementById('articles-list');
-      if (!list) return;
-      list.innerHTML = ARTICLES.map(art => `
-        <article class="py-4 first:pt-0 space-y-2">
-          <div class="font-mono text-[10px] font-extrabold uppercase text-crimson-600">
-            ${art.date}
-          </div>
-          <h3 class="text-base sm:text-lg font-extrabold text-black leading-snug">
-            <a href="?article=${art.id}#article-${art.id}" target="_blank" rel="noopener noreferrer"
-              onclick="return handleOpenArticle(event, '${art.id}')"
-              class="hover:text-crimson-600 transition">
-              ${art.title}
-            </a>
-          </h3>
-          <p class="text-xs sm:text-[13px] text-black/80 leading-relaxed">
-            ${art.excerpt}
-          </p>
-          <div class="pt-1">
-            <a href="?article=${art.id}#article-${art.id}" target="_blank" rel="noopener noreferrer"
-              onclick="return handleOpenArticle(event, '${art.id}')"
-              class="inline-flex items-center gap-1.5 font-mono text-xs font-extrabold text-crimson-600 hover:underline">
-              Read More (New Tab) →
-            </a>
-          </div>
-        </article>
-      `).join('');
-    }
-
-    function renderVictimDossiers() {
-      const list = document.getElementById('victim-dossiers-list');
-      if (!list) return;
-      list.innerHTML = VICTIM_CASES.map(v => `
-        <article class="rounded border border-black/25 bg-white p-5 flex flex-col justify-between space-y-4">
-          <div class="space-y-2">
-            <div class="font-mono text-[10px] font-extrabold uppercase text-crimson-600">
-              ${v.scamType}
-            </div>
-            <h4 class="text-base sm:text-lg font-extrabold text-black leading-snug">
-              ${v.name}
-            </h4>
-            <div class="text-xs font-semibold text-black/70">${v.role}</div>
-            <p class="text-xs sm:text-[13px] text-black/85 leading-relaxed pt-1">
-              ${v.brief}
-            </p>
-          </div>
-
-          <div class="pt-2">
-            <button onclick="openVictimChronology('${v.id}')"
-              class="w-full py-2.5 px-4 rounded bg-crimson-600 hover:bg-crimson-700 text-white font-bold text-xs tracking-wide transition">
-              Read Chronology →
-            </button>
-          </div>
-        </article>
-      `).join('');
-    }
-
-    function openVictimChronology(victimId) {
-      const v = VICTIM_CASES.find(item => item.id === victimId);
-      if (!v) return;
-
-      openContentModal('VICTIM CHRONOLOGY', v.name, `
-        <div class="space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-black/20">
-            <span class="font-mono text-xs font-extrabold text-black">${v.role}</span>
-            <span class="font-mono text-xs font-extrabold text-crimson-600">${v.scamType}</span>
-          </div>
-
-          <blockquote class="bg-white border-l-2 border-black pl-4 py-1 text-xs sm:text-sm italic text-black">
-            ${v.quote}
-          </blockquote>
-
-          <div class="space-y-2.5">
-            ${v.chronology.map(item => `
-              <div class="rounded bg-white border border-black/20 border-l-4 border-l-crimson-600 p-3.5">
-                <div class="font-mono text-[11px] font-extrabold uppercase text-crimson-600 mb-1">${item.step}</div>
-                <p class="text-xs sm:text-sm text-black leading-relaxed">${item.detail}</p>
-              </div>
-            `).join('')}
-          </div>
-
-          <div class="rounded bg-black text-white p-3.5 font-mono text-xs font-bold">
-            OUTCOME // ${v.outcome}
-          </div>
-
-          <!-- Native New-Tab Link + Guaranteed Fallback -->
-          <div class="pt-3 flex flex-wrap items-center justify-between gap-3 border-t border-black/20">
-            <span class="text-xs font-semibold text-black/75">Continue to the full investigative article:</span>
-            <a href="?article=art-main#article-art-main" target="_blank" rel="noopener noreferrer"
-              onclick="return handleOpenArticle(event, 'art-main')"
-              class="inline-flex items-center justify-center px-4 py-2.5 rounded bg-crimson-600 hover:bg-crimson-700 text-white font-bold text-xs transition">
-              Read More — Full Article (New Tab) →
-            </a>
-          </div>
-        </div>
-      `);
-    }
-
-    function selectPerspectiveTheme(id) {
-      activeThemeId = id;
-      renderPerspectiveMatrix();
-    }
-
-    function renderPerspectiveMatrix() {
-      const btnContainer = document.getElementById('theme-buttons');
-      const output = document.getElementById('theme-matrix-output');
-      if (!btnContainer || !output) return;
-
-      btnContainer.innerHTML = PERSPECTIVE_THEMES.map(t => {
-        const active = t.id === activeThemeId;
-        return `
-          <button onclick="selectPerspectiveTheme('${t.id}')"
-            class="px-3 py-1.5 rounded font-mono text-[11px] font-extrabold uppercase border transition ${
-              active
-                ? 'bg-crimson-600 text-white border-crimson-600'
-                : 'bg-white text-black border-black/30 hover:border-black'
-            }">
-            ${t.label}
-          </button>
-        `;
-      }).join('');
-
-      const theme = PERSPECTIVE_THEMES.find(t => t.id === activeThemeId) || PERSPECTIVE_THEMES[0];
-      output.innerHTML = `
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="rounded bg-white border border-black/25 p-4">
-            <div class="font-mono text-[11px] font-extrabold uppercase text-crimson-600 mb-1.5">SCAM VICTIMS</div>
-            <p class="text-xs sm:text-sm text-black leading-relaxed">${theme.victim}</p>
-          </div>
-          <div class="rounded bg-white border border-black/25 p-4">
-            <div class="font-mono text-[11px] font-extrabold uppercase text-crimson-600 mb-1.5">BANK FRAUD REPRESENTATIVE</div>
-            <p class="text-xs sm:text-sm text-black leading-relaxed">${theme.bank}</p>
-          </div>
-          <div class="rounded bg-white border border-black/25 p-4">
-            <div class="font-mono text-[11px] font-extrabold uppercase text-crimson-600 mb-1.5">PDRM COMMERCIAL CRIME</div>
-            <p class="text-xs sm:text-sm text-black leading-relaxed">${theme.police}</p>
-          </div>
-        </div>
-        <div class="mt-3 rounded bg-black text-white border-l-4 border-crimson-600 p-4">
-          <span class="font-mono text-[11px] font-extrabold uppercase text-crimson-600">SYNTHESIS // </span>
-          <span class="text-xs sm:text-sm font-semibold">${theme.synthesis}</span>
-        </div>
-      `;
-    }
-
-    function renderMethodologyStills() {
-      const grid = document.getElementById('methodology-stills-grid');
-      if (!grid) return;
-      grid.innerHTML = METHODOLOGY_STILLS.map(still => `
-        <figure class="rounded border border-black/25 bg-white overflow-hidden flex flex-col">
-          ${still.svg}
-          <figcaption class="p-4 space-y-1.5 flex-1">
-            <div class="font-mono text-[10px] font-extrabold uppercase text-crimson-600">${still.code}</div>
-            <h3 class="text-base font-extrabold text-black">${still.title}</h3>
-            <p class="text-xs text-black/80 leading-relaxed">${still.caption}</p>
-          </figcaption>
-        </figure>
-      `).join('');
-    }
-
-    /* ---------------------------------------------------------------------
-       6. MILLISECOND TRANSFER TRACE SIMULATION
+       9. TRANSFER BUFFER GAME & 5-STEP DECISION QUIZ (Strictly from PDF 4)
        --------------------------------------------------------------------- */
     let simRaf = null;
     let simRunning = false;
     let simStartTs = 0;
-    let simBestMs = null;
-    const SIM_TOTAL_MS = 680;
+    let simMode = 'instant';
+
+    function setSimMode(mode) {
+      if (simRaf) cancelAnimationFrame(simRaf);
+      simRaf = null;
+      simRunning = false;
+      simMode = mode;
+
+      const isIBG = mode === 'ibg';
+      const ibgBtn = document.getElementById('sim-mode-ibg');
+      const instBtn = document.getElementById('sim-mode-instant');
+      const startBtn = document.getElementById('sim-start-btn');
+      const freezeBtn = document.getElementById('sim-freeze-btn');
+      const resultPanel = document.getElementById('sim-result-panel');
+      const hint = document.getElementById('sim-mode-hint');
+      const statusText = document.getElementById('sim-status-text');
+      const statusDot = document.getElementById('sim-status-dot');
+      const msDisplay = document.getElementById('sim-ms-display');
+      const progress = document.getElementById('sim-progress');
+
+      if (ibgBtn && instBtn) {
+        ibgBtn.setAttribute('aria-selected', String(isIBG));
+        instBtn.setAttribute('aria-selected', String(!isIBG));
+        ibgBtn.className = isIBG
+          ? 'px-3 py-1.5 rounded font-mono text-[11px] font-extrabold uppercase border transition bg-crimson-600 text-white border-crimson-600'
+          : 'px-3 py-1.5 rounded font-mono text-[11px] font-extrabold uppercase border transition bg-white text-black border-black/30 hover:border-black';
+        instBtn.className = !isIBG
+          ? 'px-3 py-1.5 rounded font-mono text-[11px] font-extrabold uppercase border transition bg-crimson-600 text-white border-crimson-600'
+          : 'px-3 py-1.5 rounded font-mono text-[11px] font-extrabold uppercase border transition bg-white text-black border-black/30 hover:border-black';
+      }
+
+      const n2t = document.getElementById('sim-node2-title');
+      const n2d = document.getElementById('sim-node2-desc');
+      const n3t = document.getElementById('sim-node3-title');
+      const n3d = document.getElementById('sim-node3-desc');
+      const n4t = document.getElementById('sim-node4-title');
+      const n4d = document.getElementById('sim-node4-desc');
+
+      if (isIBG) {
+        if (n2t) n2t.textContent = '12 PM / 4 PM batch';
+        if (n2d) n2d.textContent = 'Processed by batch window';
+        if (n3t) n3t.textContent = 'Opportunity to stop';
+        if (n3d) n3d.textContent = 'Bank can stop if detected halfway';
+        if (n4t) n4t.textContent = 'Batch released';
+        if (n4d) n4d.textContent = 'Sent after batch processing';
+        if (startBtn) startBtn.textContent = 'Start IBG Transfer (Batch) →';
+        if (freezeBtn) freezeBtn.textContent = 'STOP TRANSACTION NOW!';
+        if (hint) hint.textContent = 'IBG transfer: processed by batch at 12 PM and 4 PM.';
+        if (statusText) statusText.textContent = 'STANDBY // Ready to simulate an IBG batch transfer (12 PM and 4 PM).';
+      } else {
+        if (n2t) n2t.textContent = 'Money mule account';
+        if (n2d) n2d.textContent = 'Money lands instantly';
+        if (n3t) n3t.textContent = 'Multiple mule layers';
+        if (n3d) n3d.textContent = 'Moved out in seconds';
+        if (n4t) n4t.textContent = 'E-wallet, crypto or ATM';
+        if (n4d) n4d.textContent = 'Cross-bank trace up to 14 days';
+        if (startBtn) startBtn.textContent = 'Start Instant / QR Transfer →';
+        if (freezeBtn) freezeBtn.textContent = 'REPORT TO NSRC HOTLINE!';
+        if (hint) hint.textContent = 'Instant transfer / QR: moves out in seconds.';
+        if (statusText) statusText.textContent = 'STANDBY // Ready to simulate an instant transfer or QR transfer.';
+      }
+
+      if (startBtn) startBtn.classList.remove('hidden');
+      if (freezeBtn) {
+        freezeBtn.classList.add('hidden');
+        freezeBtn.disabled = true;
+      }
+      if (resultPanel) resultPanel.classList.add('hidden');
+      if (statusDot) statusDot.className = 'w-3 h-3 rounded-full bg-crimson-600 shrink-0';
+      if (msDisplay) msDisplay.textContent = '0.00 s';
+      if (progress) progress.style.width = '0%';
+      updateSimNodes(0);
+    }
 
     function updateSimNodes(activeHop) {
       document.querySelectorAll('.sim-node').forEach(el => {
         const num = Number(el.getAttribute('data-node'));
+        const meta = el.querySelector('.sim-node-meta');
+        const title = el.querySelector('.sim-node-title');
+        const desc = el.querySelector('.sim-node-desc');
         if (num <= activeHop) {
           el.classList.remove('bg-white', 'border-black/30');
-          el.classList.add('bg-crimson-600', 'border-black', 'text-white');
-          el.querySelectorAll('div').forEach(d => d.classList.add('text-white'));
+          el.classList.add('bg-crimson-600', 'border-black');
+          if (meta) meta.className = 'sim-node-meta font-mono text-[10px] font-bold text-white/90';
+          if (title) title.className = 'sim-node-title font-extrabold text-sm text-white mt-1';
+          if (desc) desc.className = 'sim-node-desc text-xs text-white/90 mt-0.5';
         } else {
-          el.classList.remove('bg-crimson-600', 'border-black', 'text-white');
+          el.classList.remove('bg-crimson-600', 'border-black');
           el.classList.add('bg-white', 'border-black/30');
-          el.querySelectorAll('div').forEach(d => d.classList.remove('text-white'));
+          if (meta) meta.className = 'sim-node-meta font-mono text-[10px] font-bold text-black/70';
+          if (title) title.className = 'sim-node-title font-extrabold text-sm text-black mt-1';
+          if (desc) desc.className = 'sim-node-desc text-xs text-black/75 mt-0.5';
         }
       });
     }
@@ -1374,6 +845,9 @@
         simRunning = true;
         simStartTs = performance.now();
 
+        const isIBG = simMode === 'ibg';
+        const totalMs = isIBG ? 5500 : 1200;
+
         const startBtn = document.getElementById('sim-start-btn');
         const freezeBtn = document.getElementById('sim-freeze-btn');
         const resultPanel = document.getElementById('sim-result-panel');
@@ -1383,25 +857,34 @@
         freezeBtn.classList.remove('hidden');
         freezeBtn.disabled = false;
         resultPanel.classList.add('hidden');
-        statusDot.className = 'w-3 h-3 rounded-full bg-crimson-600 animate-ping';
+        statusDot.className = 'w-3 h-3 rounded-full bg-crimson-600 animate-ping shrink-0';
 
         function step(now) {
           if (!simRunning) return;
-          const elapsed = Math.min(SIM_TOTAL_MS, Math.round(now - simStartTs));
-          const pct = Math.min(100, (elapsed / SIM_TOTAL_MS) * 100);
+          const elapsed = Math.min(totalMs, now - simStartTs);
+          const pct = Math.min(100, (elapsed / totalMs) * 100);
+          const secLabel = `${(elapsed / 1000).toFixed(2)} s`;
 
           let hop = 1;
-          let statusLabel = 'ALERT // RM10,000 departing victim account via Instant QR...';
-          if (elapsed >= 580) { hop = 4; statusLabel = 'LOST // Funds cashed out beyond unilateral bank reversal.'; }
-          else if (elapsed >= 380) { hop = 3; statusLabel = 'LAYERING // Split across Mule Layer #2...'; }
-          else if (elapsed >= 180) { hop = 2; statusLabel = 'HOP 02 // Landed in Mule Account #1...'; }
+          let statusLabel = '';
+          if (isIBG) {
+            if (elapsed >= totalMs) { hop = 4; statusLabel = 'PROCESSED // IBG batch at 12 PM / 4 PM completed.'; }
+            else if (elapsed >= 3400) { hop = 3; statusLabel = 'BATCH WINDOW // Bank still has an opportunity to stop if detected halfway.'; }
+            else if (elapsed >= 1200) { hop = 2; statusLabel = 'WAITING // Transfer held for 12 PM / 4 PM batch processing.'; }
+            else { hop = 1; statusLabel = 'SUBMITTED // Entered Interbank GIRO (IBG) queue.'; }
+          } else {
+            if (elapsed >= 1000) { hop = 4; statusLabel = 'MOVED OUT // Into e-wallet, cryptocurrency, or cross-bank ATM.'; }
+            else if (elapsed >= 620) { hop = 3; statusLabel = 'LAYERING // Moving through layers of mule accounts in seconds.'; }
+            else if (elapsed >= 260) { hop = 2; statusLabel = 'INSTANT // Money landed in the money mule account immediately.'; }
+            else { hop = 1; statusLabel = 'APPROVED // User tapped confirm on instant transfer or QR.'; }
+          }
 
-          document.getElementById('sim-ms-display').textContent = `${elapsed} ms`;
+          document.getElementById('sim-ms-display').textContent = secLabel;
           document.getElementById('sim-progress').style.width = `${pct}%`;
           document.getElementById('sim-status-text').textContent = statusLabel;
           updateSimNodes(hop);
 
-          if (elapsed >= SIM_TOTAL_MS) {
+          if (elapsed >= totalMs) {
             concludeTransferSim(elapsed, true);
             return;
           }
@@ -1413,7 +896,8 @@
 
     function triggerKillSwitch() {
       if (!simRunning) return;
-      const elapsed = Math.min(SIM_TOTAL_MS, Math.round(performance.now() - simStartTs));
+      const totalMs = simMode === 'ibg' ? 5500 : 1200;
+      const elapsed = Math.min(totalMs, performance.now() - simStartTs);
       concludeTransferSim(elapsed, false);
     }
 
@@ -1422,6 +906,8 @@
       simRaf = null;
       simRunning = false;
 
+      const isIBG = simMode === 'ibg';
+      const secLabel = `${(elapsed / 1000).toFixed(2)} s`;
       const startBtn = document.getElementById('sim-start-btn');
       const freezeBtn = document.getElementById('sim-freeze-btn');
       const resultPanel = document.getElementById('sim-result-panel');
@@ -1432,38 +918,191 @@
       freezeBtn.classList.add('hidden');
       freezeBtn.disabled = true;
       startBtn.classList.remove('hidden');
-      startBtn.textContent = 'Run Simulation Again';
+      startBtn.textContent = isIBG ? 'Run IBG Simulation Again' : 'Run Instant / QR Again';
 
       resultPanel.classList.remove('hidden', 'bg-crimson-600', 'bg-black', 'text-white', 'border-black');
 
-      let savedRM = 0;
-      if (!timedOut) {
-        if (elapsed < 180) savedRM = 10000;
-        else if (elapsed < 380) savedRM = 4500;
-        else if (elapsed < 580) savedRM = 1200;
-
-        if (simBestMs === null || elapsed < simBestMs) {
-          simBestMs = elapsed;
-          document.getElementById('sim-best-badge').classList.remove('hidden');
-          document.getElementById('sim-best-ms').textContent = `${simBestMs} ms`;
-        }
-      }
-
-      if (timedOut || savedRM === 0) {
-        statusDot.className = 'w-3 h-3 rounded-full bg-crimson-600';
-        resultPanel.classList.add('bg-crimson-600', 'text-white', 'border-black');
-        resultTitle.textContent = `INTERCEPT FAILED // RM0 CAUGHT (${elapsed} MS)`;
-        resultDesc.textContent = 'By the time a human reacts, instant transfers have cleared across mule accounts. In real life—where victims typically realise 30+ minutes later—banks cannot reverse settled funds, driving Selangor’s <10% recovery rate.';
-      } else {
-        statusDot.className = 'w-3 h-3 rounded-full bg-black';
+      if (isIBG && !timedOut) {
+        statusDot.className = 'w-3 h-3 rounded-full bg-black shrink-0';
         resultPanel.classList.add('bg-black', 'text-white', 'border-black');
-        resultTitle.textContent = `FREEZE TRIGGERED AT ${elapsed} MS // REMAINING CAUGHT: RM${savedRM.toLocaleString()}`;
-        resultDesc.textContent = 'Fast reflexes—yet even anticipating the exact millisecond, balances drain rapidly after 180 ms. Because real victims do not know they are being scammed at the second of transfer, verification before paying is the only reliable shield.';
+        resultTitle.textContent = `STOPPED DURING IBG BATCH WINDOW (${secLabel})`;
+        resultDesc.textContent = 'Because an IBG transfer is processed by batch (12 PM and 4 PM), the bank has an opportunity to stop the transaction if the scam is detected halfway.';
+      } else if (isIBG && timedOut) {
+        statusDot.className = 'w-3 h-3 rounded-full bg-crimson-600 shrink-0';
+        resultPanel.classList.add('bg-crimson-600', 'text-white', 'border-black');
+        resultTitle.textContent = `BATCH WINDOW PASSED (${secLabel})`;
+        resultDesc.textContent = 'Even with a batch window, once the batch is processed and approved money leaves, you must report immediately to the NSRC hotline. Obtaining bank records can take an estimated one to two months, and police cannot return the money directly without a complete investigation paper and a formal court order.';
+      } else if (!timedOut && elapsed < 620) {
+        statusDot.className = 'w-3 h-3 rounded-full bg-black shrink-0';
+        resultPanel.classList.add('bg-black', 'text-white', 'border-black');
+        resultTitle.textContent = `REPORTED IMMEDIATELY AT ${secLabel}`;
+        resultDesc.textContent = 'Reporting immediately to the NSRC hotline gives authorities a chance to freeze the money before it is layered out. Remember that modern instant transfers and QR transfers have no 12 PM and 4 PM IBG buffer, so detecting and stopping the scam before tapping confirm is far more effective.';
+      } else {
+        statusDot.className = 'w-3 h-3 rounded-full bg-crimson-600 shrink-0';
+        resultPanel.classList.add('bg-crimson-600', 'text-white', 'border-black');
+        resultTitle.textContent = `MONEY ALREADY LAYERED OUT (${secLabel})`;
+        resultDesc.textContent = 'Once approved, instant transfers and QR transfers land in the recipient account immediately and move through layers of mule accounts within seconds. Tracing can take up to 14 days for cross-bank withdrawal, bank records take an estimated one to two months, and returning money requires a complete investigation paper and a formal court order. Prevention before transferring is the best solution so far.';
       }
     }
 
+    const OVERCOME_QUIZ = [
+      {
+        id: 'q1',
+        step: 'STEP 01 // BEFORE CONFIRM',
+        question: 'Why should we always take time before tapping \'confirm\' on an instant transfer or QR transfer?',
+        options: [
+          'Because banks process instant transfers in batches at 12 PM and 4 PM.',
+          'Because once approved, the money lands in the recipient\'s account instantly and can be moved out in seconds.',
+          'Because instant transfers automatically wait 14 days before clearing.'
+        ],
+        correctIndex: 1,
+        explanation: 'IBG transfers are processed by batch (12 PM and 4 PM), giving banks an opportunity to stop a transaction if a scam is detected halfway. Instant transfers land immediately and can be moved out in seconds, so make sure all details are correct and legitimate before tapping confirm.'
+      },
+      {
+        id: 'q2',
+        step: 'STEP 02 // BANK ACCOUNT & ATM CARD',
+        question: 'What happens to a person who lends, rents, or gives away their bank account and ATM card for a few hundred Ringgit?',
+        options: [
+          'The trail usually stops at the money mule, who can be arrested, charged in court, and blacklisted from opening a bank account while the actual syndicate walks away.',
+          'Only the actual syndicate is traced and arrested while the account holder faces no consequences.',
+          'The bank automatically refunds all money and closes the police report.'
+        ],
+        correctIndex: 0,
+        explanation: 'When police and banks trace the stolen money, the trail usually stops at the money mule, causing the mule to be arrested, charged in court, and blacklisted from opening a bank account while the actual syndicate walks away. Never let anyone use your bank account or debit card for any reason.'
+      },
+      {
+        id: 'q3',
+        step: 'STEP 03 // CRYPTOCURRENCY & E-WALLETS',
+        question: 'Why do syndicates move stolen money from bank accounts into e-wallets and cryptocurrency wallets?',
+        options: [
+          'Because bank accounts do not allow instant transfers.',
+          'Because police can return cryptocurrency directly without a court order.',
+          'Because opening certain cryptocurrency accounts requires no identity card or facial verification, making tracing hard.'
+        ],
+        correctIndex: 2,
+        explanation: 'Investigators explained that opening certain cryptocurrency accounts requires no identity card or facial verification, which makes tracing hard. Be extremely cautious of any person, investment opportunity, or transaction that asks you to transfer money via e-wallet or cryptocurrency.'
+      },
+      {
+        id: 'q4',
+        step: 'STEP 04 // ACT IMMEDIATELY',
+        question: 'How long can tracing take if a transfer happens using cross-bank withdrawal, and what should you do right after realising you have been scammed?',
+        options: [
+          'Wait 14 days before reporting to see if the money returns on its own.',
+          'Tracing can take up to 14 days, so report immediately to the NSRC hotline so authorities still have a chance to freeze the money before it is layered out.',
+          'Message the recipient to ask for a refund before calling any hotline.'
+        ],
+        correctIndex: 1,
+        explanation: 'Syndicates transfer stolen money through layers of mule accounts within seconds, and tracing can take up to 14 days for cross-bank withdrawal. Report the scam immediately to the NSRC hotline right after you realise you have been scammed.'
+      },
+      {
+        id: 'q5',
+        step: 'STEP 05 // INVESTIGATION TIMELINE',
+        question: 'What is the reality of the police investigation timeline in Selangor and how can stolen money be returned?',
+        options: [
+          'Police need an estimated one to two months to obtain bank records, 20 investigating officers in Selangor handle around 30 commercial crime reports a day, and returning money requires a complete investigation paper and a formal court order.',
+          'Police can immediately transfer the money back from the bank without a court order.',
+          'Bank records are released within 12 PM and 4 PM on the same day to every victim.'
+        ],
+        correctIndex: 0,
+        explanation: 'The investigation process takes time. Police cannot return the money directly; it must go through a complete investigation paper and a formal court order. Therefore, prevention before transferring is the best solution so far.'
+      }
+    ];
+
+    let quizAnswers = {};
+
+    function selectQuizOption(qid, optIndex) {
+      if (quizAnswers[qid] !== undefined) return;
+      quizAnswers[qid] = optIndex;
+      renderQuizGame();
+    }
+
+    function resetQuizGame() {
+      quizAnswers = {};
+      renderQuizGame();
+    }
+
+    function renderQuizGame() {
+      const container = document.getElementById('overcome-quiz-container');
+      const scoreEl = document.getElementById('quiz-score-val');
+      if (!container) return;
+
+      let correctCount = 0;
+      OVERCOME_QUIZ.forEach(q => {
+        if (quizAnswers[q.id] === q.correctIndex) correctCount += 1;
+      });
+      if (scoreEl) scoreEl.textContent = `${correctCount} / ${OVERCOME_QUIZ.length}`;
+
+      const answeredCount = Object.keys(quizAnswers).length;
+      const allDone = answeredCount === OVERCOME_QUIZ.length;
+
+      container.innerHTML = `
+        <div class="space-y-4">
+          ${OVERCOME_QUIZ.map((q, qIdx) => {
+            const picked = quizAnswers[q.id];
+            const isAnswered = picked !== undefined;
+            const isCorrect = picked === q.correctIndex;
+            return `
+              <div class="rounded border border-black/25 bg-white p-4 sm:p-5 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="font-mono text-[10px] font-extrabold uppercase text-crimson-600">${q.step}</span>
+                  ${isAnswered ? `
+                    <span class="font-mono text-[10px] font-extrabold uppercase px-2 py-0.5 rounded ${isCorrect ? 'bg-black text-white' : 'bg-crimson-600 text-white'}">
+                      ${isCorrect ? 'CORRECT' : 'INCORRECT'}
+                    </span>
+                  ` : ''}
+                </div>
+                <p class="text-sm sm:text-[15px] font-extrabold text-black leading-snug">
+                  ${qIdx + 1}. ${q.question}
+                </p>
+                <div class="space-y-2">
+                  ${q.options.map((opt, optIdx) => {
+                    let cls = 'bg-white text-black border-black/25 hover:border-black cursor-pointer';
+                    if (isAnswered) {
+                      if (optIdx === q.correctIndex) cls = 'bg-black text-white border-black cursor-default';
+                      else if (optIdx === picked) cls = 'bg-crimson-600 text-white border-crimson-600 cursor-default';
+                      else cls = 'bg-white text-black/55 border-black/15 cursor-default';
+                    }
+                    return `
+                      <button type="button" onclick="selectQuizOption('${q.id}', ${optIdx})" ${isAnswered ? 'disabled' : ''}
+                        class="w-full text-left p-3.5 rounded border-2 text-xs sm:text-[13px] font-bold leading-snug transition ${cls}">
+                        ${opt}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+                ${isAnswered ? `
+                  <div class="p-3 rounded bg-white border-l-4 ${isCorrect ? 'border-l-black' : 'border-l-crimson-600'} text-xs sm:text-[13px] text-black leading-relaxed">
+                    ${q.explanation}
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        ${allDone ? `
+          <div class="rounded bg-black text-white border-l-4 border-l-crimson-600 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="font-mono text-xs font-extrabold uppercase text-crimson-600">GAME COMPLETE // ${correctCount} / ${OVERCOME_QUIZ.length}</div>
+              <p class="text-xs sm:text-sm font-bold text-white">
+                Prevention before transferring is the best solution so far.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2.5 shrink-0">
+              <a href="#overcome-infographic" class="px-4 py-2.5 rounded bg-white text-black hover:bg-white/90 font-mono text-xs font-extrabold uppercase transition">
+                Review Infographic ↑
+              </a>
+              <button type="button" onclick="resetQuizGame()" class="px-4 py-2.5 rounded bg-crimson-600 hover:bg-crimson-700 text-white font-mono text-xs font-extrabold uppercase transition">
+                Play Again ↻
+              </button>
+            </div>
+          </div>
+        ` : ''}
+      `;
+    }
+
     /* ---------------------------------------------------------------------
-       7. WALKING RINGGIT MALAYSIA BANKNOTES ("Ringgit Malaysia: ON / OFF")
+       10. WALKING RINGGIT MALAYSIA BANKNOTES ("Ringgit Malaysia: ON / OFF")
        --------------------------------------------------------------------- */
     let roamingEnabled = true;
     let roamingRafId = null;
@@ -1613,13 +1252,14 @@
     }
 
     /* ---------------------------------------------------------------------
-       8. INITIALIZATION
+       11. INITIALIZATION
        --------------------------------------------------------------------- */
     window.addEventListener('DOMContentLoaded', () => {
-      renderArticlesList();
+      renderMainArticleCard();
       renderVictimDossiers();
-      renderPerspectiveMatrix();
-      renderMethodologyStills();
+      renderVictimArticlesInline();
+      setSimMode('instant');
+      renderQuizGame();
       initRoamingMoney();
       checkArticleHashRoute();
     });
